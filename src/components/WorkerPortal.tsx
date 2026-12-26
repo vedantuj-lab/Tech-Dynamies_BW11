@@ -150,18 +150,18 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-[#DED9CE] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="glass-panel rounded-2xl border border-slate-800 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-mono text-[#9A7B4F]">Worker Self-Governance Portal</p>
-          <h2 className="font-display text-xl font-bold text-[#171A18] mt-0.5">
+          <p className="text-xs font-mono font-bold text-emerald-400">Worker Self-Governance Portal</p>
+          <h2 className="font-display text-xl font-bold text-white mt-1">
             {worker?.displayAlias} · {worker?.primaryTrade}
           </h2>
-          <p className="text-xs text-[#5C635D] mt-1">
-            Worker ID <span className="font-mono">{worker?.id}</span> · State {worker?.homeState} · Preferred Language {worker?.preferredLanguage}
+          <p className="text-xs text-slate-400 mt-1">
+            Worker ID <span className="font-mono text-emerald-400">{worker?.id}</span> · State {worker?.homeState} · Preferred Language {worker?.preferredLanguage}
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <label className="text-xs text-[#5C635D]">Inspect Synthetic Worker:</label>
+          <label className="text-xs text-slate-400 font-semibold">Inspect Synthetic Worker:</label>
           <select
             value={selectedWorkerId}
             onChange={(e) => {
@@ -169,7 +169,7 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
               setPresentation(null);
               setVerification(null);
             }}
-            className="px-3 py-1.5 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded font-mono"
+            className="px-3.5 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
           >
             {data.workers.slice(0, 36).map((w) => (
               <option key={w.id} value={w.id}>
@@ -180,16 +180,16 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 border-b border-[#DED9CE] pb-3">
+      <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap ${
               tab === t.id
-                ? 'bg-[#143D2B] text-[#F5F3EE]'
-                : 'bg-white border border-[#DED9CE] text-[#373D38] hover:bg-[#ECE9E1]'
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-md'
+                : 'bg-slate-900/60 border border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
           >
             {t.label}
@@ -198,23 +198,23 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
       </div>
 
       {feedback && (
-        <div className="p-3 bg-[#EEF5F0] border border-[#B6D4BE] text-[#143D2B] text-xs rounded">
+        <div className="p-3.5 bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 text-xs rounded-xl">
           {feedback}
         </div>
       )}
 
       {tab === 'wallet' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-5 bg-white border border-[#DED9CE] rounded-lg p-6 space-y-4">
-            <h3 className="font-display text-base font-bold text-[#171A18]">
+          <div className="lg:col-span-5 glass-panel rounded-2xl border border-slate-800 p-6 space-y-4">
+            <h3 className="font-display text-base font-bold text-white">
               Selective Disclosure Presentation Builder
             </h3>
-            <p className="text-xs text-[#5C635D]">
+            <p className="text-xs text-slate-400 leading-relaxed">
               Select only the credential claims required by the site verifier. Unchecked claims are cryptographically withheld (salts redacted) so verifiers cannot read or correlate them.
             </p>
 
             <div>
-              <label className="block text-xs font-medium text-[#373D38] mb-1">Credential in Wallet</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Credential in Wallet</label>
               <select
                 value={activeCredential?.id ?? ''}
                 onChange={(e) => {
@@ -222,7 +222,7 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
                   setPresentation(null);
                   setVerification(null);
                 }}
-                className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded font-mono"
+                className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
               >
                 {(workerCredentials.length > 0 ? workerCredentials : data.credentials.slice(0, 5)).map((c) => (
                   <option key={c.id} value={c.id}>
@@ -234,21 +234,22 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
 
             {activeCredential && (
               <div className="space-y-2 pt-2">
-                <div className="text-xs font-medium text-[#373D38]">Select Claims to Disclose:</div>
+                <div className="text-xs font-semibold text-slate-300">Select Claims to Disclose:</div>
                 {Object.entries(activeCredential.credentialSubject.claims).map(([k, v]) => (
                   <label
                     key={k}
-                    className="flex items-center justify-between p-2.5 bg-[#F5F3EE] border border-[#DED9CE] rounded text-xs cursor-pointer"
+                    className="flex items-center justify-between p-3 bg-slate-900 border border-slate-800 rounded-xl text-xs cursor-pointer hover:border-slate-700"
                   >
                     <span className="flex items-center gap-2">
                       <input
                         type="checkbox"
                         checked={selectedClaims.includes(k)}
                         onChange={() => toggleClaim(k)}
+                        className="rounded bg-slate-800 border-slate-700 text-emerald-500"
                       />
-                      <span className="font-mono text-[#171A18]">{k}</span>
+                      <span className="font-mono text-white font-semibold">{k}</span>
                     </span>
-                    <span className="font-mono text-[#5C635D]">{String(v)}</span>
+                    <span className="font-mono text-emerald-400">{String(v)}</span>
                   </label>
                 ))}
               </div>
@@ -259,16 +260,16 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
                 type="button"
                 disabled={busy || selectedClaims.length === 0}
                 onClick={handleBuildPresentation}
-                className="px-4 py-2 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded hover:bg-[#0F3022] disabled:opacity-50"
+                className="px-4 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-slate-950 rounded-xl transition-colors shadow-lg disabled:opacity-50"
               >
                 Generate Salted SD-VC Presentation
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-white border border-[#DED9CE] rounded-lg p-6 space-y-4">
+          <div className="lg:col-span-7 glass-panel rounded-2xl border border-slate-800 p-6 space-y-4">
             <div className="flex items-center justify-between gap-4">
-              <h3 className="font-display text-base font-bold text-[#171A18]">
+              <h3 className="font-display text-base font-bold text-white">
                 Cryptographic Presentation & Verifier Check
               </h3>
               {presentation && (
@@ -277,7 +278,7 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
                     type="button"
                     disabled={busy}
                     onClick={() => handleVerifyPresentation(false)}
-                    className="px-3 py-1.5 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded"
+                    className="px-3 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-slate-950 rounded-xl transition-colors"
                   >
                     Verify Genuine Proof
                   </button>
@@ -285,7 +286,7 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
                     type="button"
                     disabled={busy}
                     onClick={() => handleVerifyPresentation(true)}
-                    className="px-3 py-1.5 text-xs font-semibold bg-white border border-[#991B1B] text-[#991B1B] rounded"
+                    className="px-3 py-1.5 text-xs font-bold border border-rose-500/40 text-rose-300 rounded-xl hover:bg-rose-950/40 transition-colors"
                   >
                     Test Tampered Signature
                   </button>
@@ -294,55 +295,47 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
             </div>
 
             {!presentation ? (
-              <div className="p-8 bg-[#F5F3EE] border border-[#DED9CE] rounded text-xs text-[#5C635D]">
+              <div className="p-8 bg-slate-900/60 border border-slate-800 rounded-2xl text-xs text-slate-400 text-center">
                 Generate a selective-disclosure presentation on the left to inspect the revealed salted claims, redacted commitments, and Ed25519 verification result.
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="grid grid-cols-2 gap-4 text-xs bg-[#F5F3EE] p-4 rounded border border-[#DED9CE]">
-                  <div>
-                    <div className="text-[#5C635D]">Pairwise Subject DID</div>
-                    <div className="font-mono text-[#171A18] break-all mt-0.5">{presentation.holderPairwiseDid}</div>
-                  </div>
-                  <div>
-                    <div className="text-[#5C635D]">Disclosed vs Blinded</div>
-                    <div className="font-mono text-[#171A18] mt-0.5">
-                      {presentation.revealedClaims.length} revealed · {presentation.hiddenClaimNames.length} hidden ({presentation.hiddenClaimNames.join(', ') || 'none'})
-                    </div>
-                  </div>
-                </div>
-
+              <div className="space-y-4 text-xs">
                 {verification && (
                   <div
-                    className={`p-4 rounded border text-xs space-y-2 ${
+                    className={`p-4 rounded-xl border ${
                       verification.valid
-                        ? 'bg-[#EEF5F0] border-[#B6D4BE] text-[#143D2B]'
-                        : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                        ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+                        : 'bg-rose-950/60 border-rose-500/40 text-rose-200'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
-                      <span className="font-display font-bold text-sm">
-                        Verifier Decision: {verification.policyAction}
-                      </span>
-                      <StatusTag status={verification.statusCheckOutcome} />
+                    <div className="font-bold font-mono">
+                      Result: {verification.policyAction} ({verification.valid ? 'VALID PROOF' : 'INVALID PROOF'})
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono pt-1">
-                      <div>Sig: {String(verification.signatureValid)}</div>
-                      <div>Issuer: {String(verification.issuerTrusted)}</div>
-                      <div>Category: {String(verification.issuerAuthorizedForCategory)}</div>
-                      <div>NotExpired: {String(verification.notExpired)}</div>
+                    <div className="text-[11px] mt-1 space-y-0.5">
+                      <div>Revealed Claims: {verification.revealedClaimCount} · Hidden Claims: {verification.hiddenClaimCount}</div>
+                      <div>Issuer Authorized: {String(verification.issuerTrusted)} · Signature Valid: {String(verification.signatureValid)}</div>
+                      <div>Status Outcome: {verification.statusCheckOutcome}</div>
                     </div>
-                    <ul className="list-disc pl-4 space-y-1 pt-1">
-                      {verification.reasons.map((r, i) => (
-                        <li key={i}>{r}</li>
-                      ))}
-                    </ul>
                   </div>
                 )}
 
-                <pre className="p-4 bg-[#171A18] text-[#D9E2DC] rounded text-[11px] font-mono overflow-x-auto max-h-72">
-                  {JSON.stringify(presentation, null, 2)}
-                </pre>
+                <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                  <div className="font-bold text-white">Revealed Claims (Cleartext + Salt):</div>
+                  <pre className="text-[11px] font-mono text-emerald-300 bg-slate-950 p-3 rounded-lg overflow-x-auto">
+                    {JSON.stringify(presentation.revealedClaims, null, 2)}
+                  </pre>
+                </div>
+
+                <div className="p-4 bg-slate-900 border border-slate-800 rounded-xl space-y-2">
+                  <div className="font-bold text-white">Withheld Claims (Names Hidden / Salts Redacted):</div>
+                  <pre className="text-[11px] font-mono text-slate-400 bg-slate-950 p-3 rounded-lg overflow-x-auto">
+                    {JSON.stringify(
+                      presentation.hiddenClaimNames,
+                      null,
+                      2
+                    )}
+                  </pre>
+                </div>
               </div>
             )}
           </div>
@@ -350,57 +343,46 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
       )}
 
       {tab === 'profile' && worker && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-xs">
-          <div>
-            <div className="text-[#5C635D]">Pseudonymous Identifier</div>
-            <div className="font-mono text-sm font-semibold text-[#171A18] mt-1">{worker.id}</div>
-          </div>
-          <div>
-            <div className="text-[#5C635D]">Identity Status</div>
-            <div className="mt-1"><StatusTag status={worker.identityStatus} /></div>
-          </div>
-          <div>
-            <div className="text-[#5C635D]">Masked Government Reference</div>
-            <div className="font-mono text-sm text-[#171A18] mt-1">{worker.maskedGovIdLast4}</div>
-          </div>
-          <div>
-            <div className="text-[#5C635D]">Primary Trade</div>
-            <div className="text-sm text-[#171A18] mt-1">{worker.primaryTrade}</div>
-          </div>
-          <div>
-            <div className="text-[#5C635D]">Home State</div>
-            <div className="text-sm text-[#171A18] mt-1">{worker.homeState}</div>
-          </div>
-          <div>
-            <div className="text-[#5C635D]">Privacy Note</div>
-            <div className="text-[#4A504B] mt-1">
-              Project-specific pairwise DIDs reduce cross-contractor correlation. Complete anonymity is not claimed.
+        <div className="glass-panel rounded-2xl border border-slate-800 p-6 space-y-4 text-xs">
+          <h3 className="font-display text-base font-bold text-white">Worker Identity Profile</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-4 bg-slate-900 rounded-xl border border-slate-800">
+              <div className="text-slate-400">Pairwise Pseudonymous DID</div>
+              <div className="font-mono text-emerald-400 mt-1 break-all font-semibold">
+                {worker.projectAssociations[0]?.pairwiseDid ?? `did:niyamsetu:pairwise:${worker.id.toLowerCase()}`}
+              </div>
+            </div>
+            <div className="p-4 bg-slate-900 rounded-xl border border-slate-800">
+              <div className="text-slate-400">Masked Gov ID</div>
+              <div className="font-mono text-white mt-1 font-semibold">XXXX-XXXX-{worker.maskedGovIdLast4}</div>
+            </div>
+            <div className="p-4 bg-slate-900 rounded-xl border border-slate-800">
+              <div className="text-slate-400">Primary Trade</div>
+              <div className="font-semibold text-white mt-1">{worker.primaryTrade}</div>
             </div>
           </div>
         </div>
       )}
 
-      {(tab === 'credentials' || tab === 'revocation') && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg overflow-hidden">
+      {tab === 'credentials' && (
+        <div className="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F5F3EE] border-b border-[#DED9CE] text-[#5C635D]">
+            <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
               <tr>
-                <th className="py-3 px-4 font-medium">Credential ID</th>
-                <th className="py-3 px-4 font-medium">Category</th>
-                <th className="py-3 px-4 font-medium">Issuer</th>
-                <th className="py-3 px-4 font-medium">Status List Index</th>
-                <th className="py-3 px-4 font-medium">Expires</th>
-                <th className="py-3 px-4 font-medium">Status</th>
+                <th className="py-3 px-4 font-semibold">Credential ID</th>
+                <th className="py-3 px-4 font-semibold">Category</th>
+                <th className="py-3 px-4 font-semibold">Issuer</th>
+                <th className="py-3 px-4 font-semibold">Expiration</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECE9E1]">
-              {(workerCredentials.length > 0 ? workerCredentials : data.credentials.slice(0, 8)).map((c) => (
-                <tr key={c.id} className="hover:bg-[#FAF8F4]">
-                  <td className="py-3 px-4 font-mono font-medium">{c.id}</td>
-                  <td className="py-3 px-4">{c.credentialSubject.category}</td>
-                  <td className="py-3 px-4">{c.issuer.name}</td>
-                  <td className="py-3 px-4 font-mono tabular-nums">#{c.credentialStatus.statusListIndex}</td>
-                  <td className="py-3 px-4 font-mono tabular-nums">{c.expirationDate.slice(0, 10)}</td>
+            <tbody className="divide-y divide-slate-800">
+              {workerCredentials.map((c) => (
+                <tr key={c.id} className="hover:bg-slate-900/50">
+                  <td className="py-3 px-4 font-mono font-bold text-emerald-400">{c.id}</td>
+                  <td className="py-3 px-4 font-medium text-white">{c.credentialSubject.category}</td>
+                  <td className="py-3 px-4 text-slate-300">{c.issuer.name}</td>
+                  <td className="py-3 px-4 font-mono text-slate-400">{c.expirationDate.slice(0, 10)}</td>
                   <td className="py-3 px-4"><StatusTag status={c.lifecycleStatus} /></td>
                 </tr>
               ))}
@@ -410,22 +392,22 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
       )}
 
       {tab === 'projects' && worker && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg overflow-hidden">
+        <div className="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F5F3EE] border-b border-[#DED9CE] text-[#5C635D]">
+            <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
               <tr>
-                <th className="py-3 px-4 font-medium">Project</th>
-                <th className="py-3 px-4 font-medium">Pairwise DID</th>
-                <th className="py-3 px-4 font-medium">Assigned</th>
-                <th className="py-3 px-4 font-medium">Status</th>
+                <th className="py-3 px-4 font-semibold">Project ID</th>
+                <th className="py-3 px-4 font-semibold">Project Name</th>
+                <th className="py-3 px-4 font-semibold">Pairwise DID</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECE9E1]">
+            <tbody className="divide-y divide-slate-800">
               {worker.projectAssociations.map((a) => (
-                <tr key={a.projectId}>
-                  <td className="py-3 px-4 font-medium">{a.projectName}</td>
-                  <td className="py-3 px-4 font-mono text-[11px]">{a.pairwiseDid}</td>
-                  <td className="py-3 px-4 font-mono tabular-nums">{a.assignedAt.slice(0, 10)}</td>
+                <tr key={a.projectId} className="hover:bg-slate-900/50">
+                  <td className="py-3 px-4 font-mono font-bold text-sky-400">{a.projectId}</td>
+                  <td className="py-3 px-4 text-white font-medium">{a.projectName}</td>
+                  <td className="py-3 px-4 font-mono text-[11px] text-slate-400 break-all">{a.pairwiseDid}</td>
                   <td className="py-3 px-4"><StatusTag status={a.status} /></td>
                 </tr>
               ))}
@@ -434,27 +416,23 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
         </div>
       )}
 
-      {(tab === 'requests' || tab === 'history') && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg overflow-hidden">
+      {tab === 'requests' && (
+        <div className="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F5F3EE] border-b border-[#DED9CE] text-[#5C635D]">
+            <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
               <tr>
-                <th className="py-3 px-4 font-medium">Request ID</th>
-                <th className="py-3 px-4 font-medium">Requesting Organization</th>
-                <th className="py-3 px-4 font-medium">Purpose</th>
-                <th className="py-3 px-4 font-medium">Approved Claims</th>
-                <th className="py-3 px-4 font-medium">Blocked Claims</th>
-                <th className="py-3 px-4 font-medium">Outcome</th>
+                <th className="py-3 px-4 font-semibold">Request ID</th>
+                <th className="py-3 px-4 font-semibold">Requester</th>
+                <th className="py-3 px-4 font-semibold">Purpose</th>
+                <th className="py-3 px-4 font-semibold">Decision</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECE9E1]">
-              {(workerRequests.length > 0 ? workerRequests : data.dataRequests).map((r) => (
-                <tr key={r.id}>
-                  <td className="py-3 px-4 font-mono">{r.id}</td>
-                  <td className="py-3 px-4">{r.requesterOrgName}</td>
-                  <td className="py-3 px-4">{r.purpose}</td>
-                  <td className="py-3 px-4 font-mono text-[#143D2B]">{r.approvedClaims.join(', ') || 'None'}</td>
-                  <td className="py-3 px-4 font-mono text-[#991B1B]">{r.blockedClaims.join(', ') || 'None'}</td>
+            <tbody className="divide-y divide-slate-800">
+              {workerRequests.map((r) => (
+                <tr key={r.id} className="hover:bg-slate-900/50">
+                  <td className="py-3 px-4 font-mono font-bold text-sky-400">{r.id}</td>
+                  <td className="py-3 px-4 text-white font-medium">{r.requesterOrgName}</td>
+                  <td className="py-3 px-4 text-slate-300">{r.purpose}</td>
                   <td className="py-3 px-4"><StatusTag status={r.decision} /></td>
                 </tr>
               ))}
@@ -464,110 +442,74 @@ export const WorkerPortal: React.FC<WorkerPortalProps> = ({ data, actor, onRefre
       )}
 
       {(tab === 'corrections' || tab === 'grievances') && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form onSubmit={handleSubmitGrievance} className="lg:col-span-5 bg-white border border-[#DED9CE] rounded-lg p-6 space-y-4">
-            <h3 className="font-display text-base font-bold text-[#171A18]">
-              Submit Correction Request or Grievance
-            </h3>
-            <div>
-              <label className="block text-xs font-medium text-[#373D38] mb-1">Request Type</label>
-              <select
-                value={grievanceType}
-                onChange={(e) => setGrievanceType(e.target.value as typeof grievanceType)}
-                className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded"
-              >
-                <option value="correction_request">Correction Request</option>
-                <option value="credential_dispute">Credential Dispute</option>
-                <option value="unauthorized_access_grievance">Unauthorized Access Grievance</option>
-                <option value="erasure_request">Erasure / Restriction Request</option>
-              </select>
-            </div>
-            <div className="grid grid-cols-2 gap-3">
+        <div className="space-y-6">
+          <form onSubmit={handleSubmitGrievance} className="glass-panel rounded-2xl border border-slate-800 p-6 space-y-4">
+            <h3 className="font-display text-base font-bold text-white">Submit Record Correction / Grievance</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#373D38] mb-1">Subject Field</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Issue Type</label>
+                <select
+                  value={grievanceType}
+                  onChange={(e) => setGrievanceType(e.target.value as typeof grievanceType)}
+                  className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="correction_request">Record Correction Request</option>
+                  <option value="credential_dispute">Credential Status Dispute</option>
+                  <option value="unauthorized_access_grievance">Unauthorized Data Share Grievance</option>
+                  <option value="erasure_request">Processing Restriction / Erasure Request</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Subject Field</label>
                 <input
                   value={subjectField}
                   onChange={(e) => setSubjectField(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded font-mono"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#373D38] mb-1">Current Value</label>
-                <input
-                  value={currentValue}
-                  onChange={(e) => setCurrentValue(e.target.value)}
-                  className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded"
+                  className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
+
             <div>
-              <label className="block text-xs font-medium text-[#373D38] mb-1">Requested Correction</label>
-              <input
-                value={requestedValue}
-                onChange={(e) => setRequestedValue(e.target.value)}
-                className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-[#373D38] mb-1">Detailed Summary</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Summary of Request / Dispute</label>
               <textarea
-                rows={3}
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
-                placeholder="Describe the discrepancy or unauthorized data request..."
-                className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded"
+                placeholder="Explain the record inaccuracy or dispute details..."
+                rows={3}
+                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
               />
             </div>
+
             <button
               type="submit"
               disabled={busy}
-              className="px-4 py-2 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded"
+              className="px-5 py-2.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-slate-950 rounded-xl transition-colors shadow-lg"
             >
-              Submit for Human Review
+              Submit Ticket for Privacy Officer Review
             </button>
           </form>
 
-          <div className="lg:col-span-7 bg-white border border-[#DED9CE] rounded-lg p-6 space-y-3">
-            <h3 className="font-display text-base font-bold text-[#171A18]">
-              Dispute & Resolution Queue
-            </h3>
-            {(workerGrievances.length > 0 ? workerGrievances : data.grievances).map((g) => (
-              <div key={g.id} className="p-4 bg-[#F5F3EE] border border-[#DED9CE] rounded text-xs space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono font-semibold">{g.id} · {g.type}</span>
-                  <StatusTag status={g.status} />
-                </div>
-                <p className="text-[#373D38]">{g.summary}</p>
-                <div className="text-[#5C635D] font-mono">
-                  {g.subjectField}: "{g.currentValue}" → "{g.requestedValue}"
-                </div>
-                {g.resolutionNote && (
-                  <div className="text-[#143D2B] pt-1 border-t border-[#DED9CE]">
-                    Resolution: {g.resolutionNote}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {tab === 'privacy' && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-6 space-y-4 text-xs">
-          <h3 className="font-display text-base font-bold text-[#171A18]">Worker Privacy Controls</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="p-4 bg-[#F5F3EE] border border-[#DED9CE] rounded">
-              <div className="font-semibold text-[#171A18]">Selective Disclosure Default</div>
-              <p className="text-[#5C635D] mt-1">
-                Enabled: Gate verifiers only receive qualification validity and authorized category claims unless you explicitly approve extra attributes.
-              </p>
-            </div>
-            <div className="p-4 bg-[#F5F3EE] border border-[#DED9CE] rounded">
-              <div className="font-semibold text-[#171A18]">Biometric & Continuous Tracking Prohibition</div>
-              <p className="text-[#5C635D] mt-1">
-                Enforced platform-wide: Zero facial recognition, zero biometric capture, and zero continuous GPS monitoring.
-              </p>
-            </div>
+          <div className="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
+                <tr>
+                  <th className="py-3 px-4 font-semibold">Grievance Ticket</th>
+                  <th className="py-3 px-4 font-semibold">Type</th>
+                  <th className="py-3 px-4 font-semibold">Summary</th>
+                  <th className="py-3 px-4 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800">
+                {workerGrievances.map((g) => (
+                  <tr key={g.id} className="hover:bg-slate-900/50">
+                    <td className="py-3 px-4 font-mono font-bold text-amber-400">{g.id}</td>
+                    <td className="py-3 px-4 font-mono text-slate-300">{g.type}</td>
+                    <td className="py-3 px-4 text-white">{g.summary}</td>
+                    <td className="py-3 px-4"><StatusTag status={g.status} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}

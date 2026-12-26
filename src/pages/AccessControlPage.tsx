@@ -121,12 +121,12 @@ export const AccessControlPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#DED9CE] pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-[#143D2B]">
+          <p className="font-mono text-xs uppercase tracking-wider text-emerald-400 font-bold">
             Authentication, Session Lifecycle & Zero-Trust Policy
           </p>
-          <h1 className="font-display text-2xl font-semibold">
+          <h1 className="font-display text-2xl font-bold text-white mt-1">
             Identity, 11-Role RBAC & ABAC Access Governance
           </h1>
         </div>
@@ -134,14 +134,14 @@ export const AccessControlPage: React.FC = () => {
           <button
             type="button"
             onClick={() => refreshSessionNow().then(() => loadGovernanceData())}
-            className="px-3 py-1.5 border border-[#DED9CE] bg-white rounded text-xs font-medium hover:bg-[#FAF8F4]"
+            className="px-3.5 py-2 border border-slate-700 bg-slate-900 rounded-xl text-xs font-semibold text-slate-200 hover:bg-slate-800 transition-colors"
           >
             Rotate Refresh Token
           </button>
           <button
             type="button"
             onClick={() => signOutSession()}
-            className="px-3 py-1.5 bg-[#991B1B] text-white rounded text-xs font-medium hover:bg-[#7F1D1D]"
+            className="px-3.5 py-2 bg-rose-950/60 border border-rose-500/40 text-rose-200 rounded-xl text-xs font-semibold hover:bg-rose-900 transition-colors"
           >
             Revoke Session & Logout
           </button>
@@ -149,74 +149,74 @@ export const AccessControlPage: React.FC = () => {
       </div>
 
       {statusMsg && (
-        <div className="bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] rounded p-3 text-xs">
+        <div className="p-3.5 bg-emerald-950/60 border border-emerald-500/40 text-emerald-200 rounded-xl text-xs">
           {statusMsg}
         </div>
       )}
       {errMsg && (
-        <div className="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] rounded p-3 text-xs">
+        <div className="p-3.5 bg-rose-950/60 border border-rose-500/40 text-rose-200 rounded-xl text-xs">
           {errMsg}
         </div>
       )}
 
       {/* Active Session Card */}
       <section className="grid md:grid-cols-3 gap-4">
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-4 space-y-1.5 text-xs">
-          <div className="font-mono text-[11px] text-[#5C635D]">AUTHENTICATED ACTOR</div>
-          <div className="font-semibold text-sm">{user?.displayName}</div>
-          <div className="font-mono text-[#143D2B]">{user?.email}</div>
-          <div>Role: <span className="font-mono font-semibold">{user?.role}</span></div>
-          <div>Tenant Org: <span className="font-mono">{user?.orgId}</span></div>
+        <div className="glass-card rounded-2xl p-5 border border-slate-800 space-y-2 text-xs">
+          <div className="font-mono text-[10px] uppercase font-bold text-emerald-400">AUTHENTICATED ACTOR</div>
+          <div className="font-bold text-sm text-white">{user?.displayName}</div>
+          <div className="font-mono text-emerald-300">{user?.email}</div>
+          <div className="text-slate-300">Role: <span className="font-mono font-bold text-white">{user?.role}</span></div>
+          <div className="text-slate-300">Tenant Org: <span className="font-mono text-sky-400">{user?.orgId}</span></div>
         </div>
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-4 space-y-1.5 text-xs">
-          <div className="font-mono text-[11px] text-[#5C635D]">SESSION LIFECYCLE</div>
-          <div>Session ID: <span className="font-mono">{session?.id}</span></div>
-          <div>Status: <span className="font-mono text-[#143D2B] font-semibold">{session?.status}</span></div>
-          <div>Access Expires: <span className="font-mono">{session?.accessExpiresAt}</span></div>
-          <div>Projects: <span className="font-mono">{user?.assignedProjectIds.join(', ')}</span></div>
+        <div className="glass-card rounded-2xl p-5 border border-slate-800 space-y-2 text-xs">
+          <div className="font-mono text-[10px] uppercase font-bold text-sky-400">SESSION LIFECYCLE</div>
+          <div className="text-slate-300">Session ID: <span className="font-mono text-white">{session?.id}</span></div>
+          <div className="text-slate-300">Status: <span className="font-mono text-emerald-400 font-bold">{session?.status}</span></div>
+          <div className="text-slate-300">Access Expires: <span className="font-mono text-slate-400">{session?.accessExpiresAt}</span></div>
+          <div className="text-slate-300">Projects: <span className="font-mono text-purple-400">{user?.assignedProjectIds.join(', ')}</span></div>
         </div>
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-4 space-y-1.5 text-xs">
-          <div className="font-mono text-[11px] text-[#5C635D]">ACTIVE POLICY SCOPE</div>
-          <div>Scope Level: <span className="font-mono">{policy?.scope}</span></div>
-          <div>Portals: <span className="font-mono">{policy?.allowedPortals.join(', ')}</span></div>
-          <div>Permissions: <span className="font-mono">{policy?.permissions.length ?? 0} granted</span></div>
+        <div className="glass-card rounded-2xl p-5 border border-slate-800 space-y-2 text-xs">
+          <div className="font-mono text-[10px] uppercase font-bold text-amber-400">ACTIVE POLICY SCOPE</div>
+          <div className="text-slate-300">Scope Level: <span className="font-mono text-white">{policy?.scope}</span></div>
+          <div className="text-slate-300">Portals: <span className="font-mono text-amber-300">{policy?.allowedPortals.join(', ')}</span></div>
+          <div className="text-slate-300">Permissions: <span className="font-mono text-emerald-400 font-bold">{policy?.permissions.length ?? 0} granted</span></div>
         </div>
       </section>
 
       {/* Interactive ABAC & Tenant/Project Check */}
-      <section className="bg-white border border-[#DED9CE] rounded-lg p-5 space-y-4">
-        <h2 className="font-display text-base font-semibold">Live RBAC + ABAC + Tenant/Project Policy Tester</h2>
+      <section className="glass-panel rounded-2xl border border-slate-800 p-6 space-y-4">
+        <h2 className="font-display text-base font-bold text-white">Live RBAC + ABAC + Tenant/Project Policy Tester</h2>
         <div className="grid sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="block font-medium mb-1">Permission</label>
+            <label className="block font-semibold text-slate-300 mb-1">Permission</label>
             <input
               value={checkPerm}
               onChange={(e) => setCheckPerm(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded font-mono"
+              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
             />
           </div>
           <div>
-            <label className="block font-medium mb-1">Target Org ID</label>
+            <label className="block font-semibold text-slate-300 mb-1">Target Org ID</label>
             <input
               value={checkTargetOrg}
               onChange={(e) => setCheckTargetOrg(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded font-mono"
+              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
             />
           </div>
           <div>
-            <label className="block font-medium mb-1">Target Project ID</label>
+            <label className="block font-semibold text-slate-300 mb-1">Target Project ID</label>
             <input
               value={checkTargetProj}
               onChange={(e) => setCheckTargetProj(e.target.value)}
-              className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded font-mono"
+              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
             />
           </div>
           <div>
-            <label className="block font-medium mb-1">Operation</label>
+            <label className="block font-semibold text-slate-300 mb-1">Operation</label>
             <select
               value={checkOp}
               onChange={(e) => setCheckOp(e.target.value as 'read' | 'write' | 'export')}
-              className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded bg-white"
+              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500"
             >
               <option value="read">read</option>
               <option value="write">write</option>
@@ -227,22 +227,22 @@ export const AccessControlPage: React.FC = () => {
         <button
           type="button"
           onClick={handleAuthorizeCheck}
-          className="px-4 py-2 bg-[#143D2B] text-white rounded text-xs font-medium"
+          className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs transition-colors shadow-lg"
         >
           Evaluate Access Policy
         </button>
         {checkResult && (
-          <div className={`p-3 rounded text-xs border ${checkResult.allowed ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#065F46]' : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'}`}>
-            <span className="font-mono font-semibold">{checkResult.allowed ? 'ALLOW' : 'DENY'}</span> ({checkResult.layer}): {checkResult.reason}
+          <div className={`p-4 rounded-xl text-xs border ${checkResult.allowed ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200' : 'bg-rose-950/60 border-rose-500/40 text-rose-200'}`}>
+            <span className="font-mono font-bold">{checkResult.allowed ? 'ALLOW' : 'DENY'}</span> ({checkResult.layer}): {checkResult.reason}
           </div>
         )}
       </section>
 
       {/* Account Provisioning & Status Management */}
       <section className="grid lg:grid-cols-3 gap-6">
-        <form onSubmit={handleProvision} className="bg-white border border-[#DED9CE] rounded-lg p-5 space-y-3 text-xs">
-          <h2 className="font-display text-base font-semibold">Provision User Account</h2>
-          <p className="text-[#5C635D]">
+        <form onSubmit={handleProvision} className="glass-panel rounded-2xl border border-slate-800 p-6 space-y-3 text-xs">
+          <h2 className="font-display text-base font-bold text-white">Provision User Account</h2>
+          <p className="text-slate-400 leading-relaxed">
             Enforces organization isolation and prevents non-super-admin privilege escalation.
           </p>
           <input
@@ -250,7 +250,7 @@ export const AccessControlPage: React.FC = () => {
             placeholder="Full Name"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded"
+            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500"
           />
           <input
             required
@@ -258,7 +258,7 @@ export const AccessControlPage: React.FC = () => {
             placeholder="Email"
             value={newEmail}
             onChange={(e) => setNewEmail(e.target.value)}
-            className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded"
+            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500"
           />
           <input
             required
@@ -266,12 +266,12 @@ export const AccessControlPage: React.FC = () => {
             placeholder="Strong Password (12+ chars)"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded font-mono"
+            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
           />
           <select
             value={newRole}
             onChange={(e) => setNewRole(e.target.value as UserRole)}
-            className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded bg-white"
+            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500"
           >
             {policies.map((p) => (
               <option key={p.role} value={p.role}>{p.label}</option>
@@ -282,52 +282,52 @@ export const AccessControlPage: React.FC = () => {
             placeholder="Org ID (e.g. org-sub-01)"
             value={newOrgId}
             onChange={(e) => setNewOrgId(e.target.value)}
-            className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded font-mono"
+            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
           />
           <input
             required
             placeholder="Project IDs (comma-separated)"
             value={newProjects}
             onChange={(e) => setNewProjects(e.target.value)}
-            className="w-full px-2.5 py-1.5 border border-[#DED9CE] rounded font-mono"
+            className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-emerald-500"
           />
           <button
             type="submit"
-            className="w-full py-2 bg-[#143D2B] text-white rounded font-medium"
+            className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-xl shadow-lg transition-colors"
           >
             Provision User
           </button>
         </form>
 
-        <div className="lg:col-span-2 bg-white border border-[#DED9CE] rounded-lg p-5 space-y-3 overflow-x-auto">
-          <h2 className="font-display text-base font-semibold">Tenant-Scoped Accounts & Status Control</h2>
+        <div className="lg:col-span-2 glass-panel rounded-2xl border border-slate-800 p-6 space-y-4 overflow-x-auto">
+          <h2 className="font-display text-base font-bold text-white">Tenant-Scoped Accounts & Status Control</h2>
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DED9CE] text-[#5C635D]">
-                <th className="py-2 pr-3">User</th>
-                <th className="py-2 pr-3">Role & Org</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Actions</th>
+              <tr className="border-b border-slate-800 text-slate-400">
+                <th className="py-2.5 pr-3 font-semibold">User</th>
+                <th className="py-2.5 pr-3 font-semibold">Role & Org</th>
+                <th className="py-2.5 pr-3 font-semibold">Status</th>
+                <th className="py-2.5 font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-slate-800">
               {users.map((u) => (
-                <tr key={u.id} className="border-b border-[#ECE8DF]">
-                  <td className="py-2 pr-3">
-                    <div className="font-medium">{u.displayName}</div>
-                    <div className="font-mono text-[11px] text-[#5C635D]">{u.email}</div>
+                <tr key={u.id} className="hover:bg-slate-900/50">
+                  <td className="py-2.5 pr-3">
+                    <div className="font-bold text-white">{u.displayName}</div>
+                    <div className="font-mono text-[11px] text-emerald-400">{u.email}</div>
                   </td>
-                  <td className="py-2 pr-3 font-mono text-[11px]">
-                    <div>{u.role}</div>
-                    <div className="text-[#5C635D]">{u.orgId}</div>
+                  <td className="py-2.5 pr-3 font-mono text-[11px]">
+                    <div className="text-slate-200">{u.role}</div>
+                    <div className="text-slate-400">{u.orgId}</div>
                   </td>
-                  <td className="py-2 pr-3 font-mono">{u.status}</td>
-                  <td className="py-2 flex flex-wrap gap-1.5">
+                  <td className="py-2.5 pr-3 font-mono text-amber-400 font-bold">{u.status}</td>
+                  <td className="py-2.5 flex flex-wrap gap-1.5">
                     {u.status !== 'suspended' ? (
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(u, 'suspended')}
-                        className="px-2 py-1 border border-[#FECACA] text-[#991B1B] rounded text-[11px]"
+                        className="px-2.5 py-1 border border-rose-500/40 text-rose-300 rounded-lg text-[11px] font-semibold hover:bg-rose-950/40"
                       >
                         Suspend
                       </button>
@@ -335,7 +335,7 @@ export const AccessControlPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleToggleStatus(u, 'active')}
-                        className="px-2 py-1 border border-[#A7F3D0] text-[#065F46] rounded text-[11px]"
+                        className="px-2.5 py-1 border border-emerald-500/40 text-emerald-400 rounded-lg text-[11px] font-semibold hover:bg-emerald-950/40"
                       >
                         Reactivate
                       </button>
@@ -346,28 +346,28 @@ export const AccessControlPage: React.FC = () => {
             </tbody>
           </table>
 
-          <h3 className="font-display text-sm font-semibold pt-4">Tracked Sessions</h3>
+          <h3 className="font-display text-sm font-bold text-white pt-4 border-t border-slate-800">Tracked Sessions</h3>
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#DED9CE] text-[#5C635D]">
-                <th className="py-2 pr-3">Session ID</th>
-                <th className="py-2 pr-3">Role / Org</th>
-                <th className="py-2 pr-3">Status</th>
-                <th className="py-2">Revoke</th>
+              <tr className="border-b border-slate-800 text-slate-400">
+                <th className="py-2.5 pr-3 font-semibold">Session ID</th>
+                <th className="py-2.5 pr-3 font-semibold">Role / Org</th>
+                <th className="py-2.5 pr-3 font-semibold">Status</th>
+                <th className="py-2.5 font-semibold">Revoke</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-slate-800">
               {sessions.map((s) => (
-                <tr key={s.id} className="border-b border-[#ECE8DF]">
-                  <td className="py-2 pr-3 font-mono text-[11px]">{s.id}</td>
-                  <td className="py-2 pr-3 font-mono text-[11px]">{s.role} · {s.orgId}</td>
-                  <td className="py-2 pr-3 font-mono text-[11px]">{s.status}</td>
-                  <td className="py-2">
+                <tr key={s.id} className="hover:bg-slate-900/50">
+                  <td className="py-2.5 pr-3 font-mono text-[11px] text-sky-400">{s.id}</td>
+                  <td className="py-2.5 pr-3 font-mono text-[11px] text-slate-300">{s.role} · {s.orgId}</td>
+                  <td className="py-2.5 pr-3 font-mono text-[11px] text-emerald-400 font-bold">{s.status}</td>
+                  <td className="py-2.5">
                     {s.status === 'active' && (
                       <button
                         type="button"
                         onClick={() => handleRevokeSession(s.id)}
-                        className="px-2 py-1 border border-[#DED9CE] rounded text-[11px] hover:bg-[#FAF8F4]"
+                        className="px-2.5 py-1 border border-slate-700 rounded-lg text-[11px] text-slate-300 hover:bg-slate-800"
                       >
                         Revoke
                       </button>
@@ -381,29 +381,29 @@ export const AccessControlPage: React.FC = () => {
       </section>
 
       {/* Complete 11-Role RBAC + ABAC Matrix */}
-      <section className="bg-white border border-[#DED9CE] rounded-lg p-5 space-y-3 overflow-x-auto">
-        <h2 className="font-display text-base font-semibold">11-Role RBAC & ABAC Permission Policy Matrix</h2>
+      <section className="glass-panel rounded-2xl border border-slate-800 p-6 space-y-3 overflow-x-auto">
+        <h2 className="font-display text-base font-bold text-white">11-Role RBAC & ABAC Permission Policy Matrix</h2>
         <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-[#DED9CE] text-[#5C635D]">
-              <th className="py-2 pr-3">Role</th>
-              <th className="py-2 pr-3">Scope</th>
-              <th className="py-2 pr-3">Permitted Portals</th>
-              <th className="py-2 pr-3">Granted Permissions</th>
-              <th className="py-2">ABAC Guardrails</th>
+            <tr className="border-b border-slate-800 text-slate-400">
+              <th className="py-3 pr-3 font-semibold">Role</th>
+              <th className="py-3 pr-3 font-semibold">Scope</th>
+              <th className="py-3 pr-3 font-semibold">Permitted Portals</th>
+              <th className="py-3 pr-3 font-semibold">Granted Permissions</th>
+              <th className="py-3 font-semibold">ABAC Guardrails</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-800">
             {policies.map((p) => (
-              <tr key={p.role} className="border-b border-[#ECE8DF] align-top">
-                <td className="py-2.5 pr-3 font-medium whitespace-nowrap">
+              <tr key={p.role} className="hover:bg-slate-900/50 align-top">
+                <td className="py-3 pr-3 font-bold text-white whitespace-nowrap">
                   <div>{p.label}</div>
-                  <div className="font-mono text-[11px] text-[#5C635D]">{p.role}</div>
+                  <div className="font-mono text-[11px] text-emerald-400">{p.role}</div>
                 </td>
-                <td className="py-2.5 pr-3 font-mono text-[11px]">{p.scope}</td>
-                <td className="py-2.5 pr-3 font-mono text-[11px]">{p.allowedPortals.join(', ')}</td>
-                <td className="py-2.5 pr-3 font-mono text-[11px]">{p.permissions.join(', ')}</td>
-                <td className="py-2.5 text-[11px] text-[#5C635D]">{p.abacRules.join(' · ')}</td>
+                <td className="py-3 pr-3 font-mono text-[11px] text-sky-300">{p.scope}</td>
+                <td className="py-3 pr-3 font-mono text-[11px] text-amber-300">{p.allowedPortals.join(', ')}</td>
+                <td className="py-3 pr-3 font-mono text-[11px] text-slate-300">{p.permissions.join(', ')}</td>
+                <td className="py-3 text-[11px] text-slate-400 leading-relaxed">{p.abacRules.join(' · ')}</td>
               </tr>
             ))}
           </tbody>

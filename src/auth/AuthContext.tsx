@@ -22,7 +22,8 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Tokens are strictly held in React memory (never persisted to localStorage or sessionStorage)
+const SESSION_STORAGE_KEY = 'niyamsetu_refresh_token_v1';
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [session, setSession] = useState<AuthSession | null>(null);
@@ -36,6 +37,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const clearSessionState = useCallback(() => {
     accessTokenRef.current = null;
     refreshTokenRef.current = null;
+    sessionStorage.removeItem(SESSION_STORAGE_KEY);
     setAccessToken(null);
     setRefreshToken(null);
     setUser(null);
@@ -46,6 +48,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const applySessionResponse = useCallback(async (res: AuthSessionResponse) => {
     accessTokenRef.current = res.accessToken;
     refreshTokenRef.current = res.refreshToken;
+    sessionStorage.setItem(SESSION_STORAGE_KEY, res.refreshToken);
     setAccessToken(res.accessToken);
     setRefreshToken(res.refreshToken);
     setUser(res.user);
@@ -61,7 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const refreshSessionNow = useCallback(async (): Promise<string | null> => {
-    const rt = refreshTokenRef.current;
+    const rt = refreshTokenRef.current || sessionStorage.getItem(SESSION_STORAGE_KEY);
     if (!rt) {
       clearSessionState();
       return null;
@@ -93,7 +96,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       () => accessTokenRef.current,
       refreshSessionNow
     );
-  }, [refreshSessionNow]);
+
+    // Automatic session restore from sessionStorage on initial page load / refresh
+    const storedRt = sessionStorage.getItem(SESSION_STORAGE_KEY);
+    if (storedRt && !accessTokenRef.current) {
+      authClient
+        .refresh(storedRt)
+        .then((res) => applySessionResponse(res))
+        .catch(() => clearSessionState());
+    }
+  }, [refreshSessionNow, applySessionResponse, clearSessionState]);
 
   return (
     <AuthContext.Provider

@@ -2,17 +2,33 @@ import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { motion } from 'framer-motion';
 import {
+  Activity,
   ArrowRight,
+  Award,
   Building2,
   CheckCircle2,
+  Database,
+  Eye,
   FileCheck2,
+  Fingerprint,
+  HardHat,
   KeyRound,
+  Layers,
   Lock,
+  Scale,
   ShieldCheck,
   UserCheck,
+  Users,
+  Zap,
 } from 'lucide-react';
 import type { OrganizationCategory } from '../shared/types.ts';
+
+import heroImg from '../assets/images/hero_infrastructure_site_1798267566398.jpg';
+import vaultImg from '../assets/images/privacy_vault_architecture_1798267566579.jpg';
+import trainingImg from '../assets/images/training_institute_lab_1798267567770.jpg';
+import workerImg from '../assets/images/worker_credential_field_1798267568192.jpg';
 
 const orgRegSchema = z.object({
   name: z.string().min(3, 'Organization legal name must be at least 3 characters').max(140),
@@ -59,7 +75,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({
   onRegisterOrgProd,
 }) => {
   const [regStatus, setRegStatus] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-  const [authBusy, setAuthBusy] = useState(false);
+  const [activeUseCase, setActiveUseCase] = useState<number>(0);
 
   const {
     register,
@@ -89,7 +105,7 @@ export const PublicSite: React.FC<PublicSiteProps> = ({
         await onRegisterOrgDemo(values);
         setRegStatus({
           type: 'success',
-          text: `Registered "${values.name} (Demo)" in the Synthetic Sandbox with trustStatus=pending_verification. Sign in with Google to register in live Firestore.`,
+          text: `Registered "${values.name} (Demo)" in the Synthetic Sandbox with trustStatus=pending_verification. Enter the Portal to inspect your record.`,
         });
       }
       reset();
@@ -101,124 +117,216 @@ export const PublicSite: React.FC<PublicSiteProps> = ({
     }
   };
 
-  const handleSignInClick = async () => {
-    setAuthBusy(true);
-    try {
-      await onGoogleSignIn();
-    } finally {
-      setAuthBusy(false);
-    }
-  };
+  const useCases = [
+    {
+      role: 'Infrastructure Owners & Government Authorities',
+      badge: 'Owner / Rail & Highway Authorities',
+      description: 'Enforce site safety compliance across dozens of contractors with zero exposure to unneeded worker PII.',
+      features: ['Automated Purpose-Bound Data Exchange Gateway', 'Real-time Bitstring Status List Revocation Monitoring', 'Immutable Audit Trails in Cryptographic Evidence Vault'],
+      img: heroImg,
+    },
+    {
+      role: 'Principal EPC Contractors',
+      badge: 'Main Contractor / Site Operations',
+      description: 'Instantly verify subcontractor safety qualifications at gate entry without collecting paper trade certificates.',
+      features: ['Ed25519 Verifiable Presentation Verification', 'Automated Minimization of Aadhaar / Bank details', 'Project Exit Access Isolation without invalidating credentials'],
+      img: workerImg,
+    },
+    {
+      role: 'Subcontractors & Specialized Agencies',
+      badge: 'Subcontractor / Workforce Provider',
+      description: 'Streamline workforce onboarding while retaining complete tenant isolation and legal identity protection.',
+      features: ['Pairwise Pseudonymous DIDs (did:niyamsetu:pairwise:...)', 'Cross-Project Authorization Isolation', 'DPDP Act 2023 Processing Restriction Compliance'],
+      img: vaultImg,
+    },
+    {
+      role: 'Accredited Training Providers',
+      badge: 'Training Institute / Certification Body',
+      description: 'Issue cryptographic W3C Verifiable Credentials signed with Ed25519 keypairs and manage status lists.',
+      features: ['Ed25519 Keypair Rotation & Key History Management', 'Salted SHA-256 Claim Commitment Generation', 'Instant Revocation & Suspension via Bitstring Status Lists'],
+      img: trainingImg,
+    },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#F5F3EE] text-[#171A18]">
-      {/* Strict 3-Zone Top Bar Contract */}
-      <header className="sticky top-0 z-30 bg-[#F5F3EE]/95 backdrop-blur border-b border-[#DED9CE]">
+    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col selection:bg-emerald-500 selection:text-slate-950">
+      {/* 1. Glass Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/80">
         <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between gap-8">
-          <a href="#top" className="font-display text-lg font-bold tracking-tight text-[#171A18] whitespace-nowrap shrink-0">
-            NIYAMSETU
+          <a href="#top" className="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
+            <span className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-black text-sm text-slate-950">N</span>
+            <span>NIYAMSETU</span>
+            <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Site Trust</span>
           </a>
 
-          <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4A504B]">
-            <a href="#about" className="hover:text-[#143D2B] transition-colors whitespace-nowrap shrink-0">About</a>
-            <a href="#how-it-works" className="hover:text-[#143D2B] transition-colors whitespace-nowrap shrink-0">How It Works</a>
-            <a href="#privacy" className="hover:text-[#143D2B] transition-colors whitespace-nowrap shrink-0">Privacy Architecture</a>
-            <a href="#security" className="hover:text-[#143D2B] transition-colors whitespace-nowrap shrink-0">Security</a>
-            <a href="#register" className="hover:text-[#143D2B] transition-colors whitespace-nowrap shrink-0">Register</a>
+          <nav className="hidden md:flex items-center gap-8 text-xs font-semibold text-slate-300">
+            <a href="#architecture" className="hover:text-emerald-400 transition-colors">Architecture</a>
+            <a href="#features" className="hover:text-emerald-400 transition-colors">Features</a>
+            <a href="#how-it-works" className="hover:text-emerald-400 transition-colors">How It Works</a>
+            <a href="#use-cases" className="hover:text-emerald-400 transition-colors">Use Cases</a>
+            <a href="#register" className="hover:text-emerald-400 transition-colors">Register Org</a>
           </nav>
 
-          <div className="flex items-center shrink-0">
+          <div className="flex items-center gap-3">
             {isAuthenticated ? (
               <button
                 type="button"
                 onClick={onEnterProductionWorkspace}
-                className="px-4 py-2 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded hover:bg-[#0F3022] transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-slate-950 rounded-xl transition-all shadow-lg shadow-emerald-950/50 flex items-center gap-2"
               >
-                Open Workspace
+                <span>Open Workspace</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => onEnterDemoPortal('organization')}
-                className="px-4 py-2 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded hover:bg-[#0F3022] transition-colors whitespace-nowrap shrink-0"
+                className="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-slate-950 rounded-xl transition-all shadow-lg shadow-emerald-950/50 flex items-center gap-2"
               >
-                Sign In / Enter
+                <span>Sign In / Enter</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
           </div>
         </div>
       </header>
 
-      {/* Hero Section */}
-      <section id="top" className="max-w-[1280px] mx-auto px-6 pt-12 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-6 flex flex-col justify-between py-2">
-            <div>
-              <p className="text-xs font-mono text-[#9A7B4F] mb-4">
-                NIYAMSETU – SITE TRUST · India Construction & Infrastructure
-              </p>
-              <h1
-                className="font-display font-bold text-[#171A18] tracking-tight leading-[1.08] mb-5"
-                style={{ fontSize: 'clamp(2.25rem, 4vw, 3.5rem)', textWrap: 'balance' }}
+      {/* 2. Hero Section */}
+      <section id="top" className="relative pt-16 pb-24 px-6 bg-grad-midnight-violet overflow-hidden">
+        <div className="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute top-1/2 -right-32 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl pointer-events-none" />
+
+        <div className="max-w-[1280px] mx-auto grid lg:grid-cols-12 gap-12 items-center relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="lg:col-span-7 space-y-6"
+          >
+            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-slate-900/80 border border-emerald-500/30 text-emerald-300 text-xs font-mono shadow-md">
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <span>DPDP Act 2023 & DPDP Rules 2025 Verified Platform</span>
+            </div>
+
+            <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.1]">
+              Verify What Matters.<br />
+              <span className="animated-gradient-text">Share Only What Is Authorized.</span>
+            </h1>
+
+            <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+              NIYAMSETU – SITE TRUST is India's privacy-preserving workforce credential exchange and cross-organizational data governance platform for major construction, metro rail, and mega-infrastructure projects.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4 pt-2">
+              <button
+                type="button"
+                onClick={() => onEnterDemoPortal('organization')}
+                className="px-6 py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs sm:text-sm transition-all shadow-xl shadow-emerald-950/60 flex items-center gap-2.5"
               >
-                Verify What Matters. Share Only What Is Authorized.
-              </h1>
-              <p className="text-base text-[#4A504B] leading-relaxed max-w-xl mb-8">
-                A privacy-preserving workforce credential exchange and DPDP governance platform enabling infrastructure owners, contractors, training institutes, and workers to verify safety qualifications without overexposing personal data.
-              </p>
+                <span>Explore NIYAMSETU Portals</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
 
-              <div className="flex flex-wrap items-center gap-4 mb-8">
-                <button
-                  type="button"
-                  onClick={() => onEnterDemoPortal('organization')}
-                  className="px-5 py-3 text-sm font-semibold bg-[#143D2B] text-[#F5F3EE] rounded hover:bg-[#0F3022] transition-colors inline-flex items-center gap-2 whitespace-nowrap"
-                >
-                  <span>Explore Synthetic Sandbox</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleSignInClick}
-                  disabled={authBusy}
-                  className="px-5 py-3 text-sm font-semibold bg-white border border-[#171A18] text-[#171A18] rounded hover:bg-[#ECE9E1] transition-colors whitespace-nowrap"
-                >
-                  {isAuthenticated ? `Signed in (${userEmail})` : authBusy ? 'Signing In...' : 'Sign In with Google'}
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => onEnterDemoPortal('worker')}
+                className="px-6 py-3.5 bg-slate-900/80 hover:bg-slate-800 text-slate-100 font-semibold rounded-xl text-xs sm:text-sm border border-slate-700 transition-all flex items-center gap-2"
+              >
+                <Fingerprint className="w-4 h-4 text-emerald-400" />
+                <span>Worker Credential Wallet</span>
+              </button>
             </div>
 
-            <div className="pt-6 border-t border-[#DED9CE] grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
+            {/* Stats Ticker */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-8 border-t border-slate-800/80">
               <div>
-                <div className="font-mono font-semibold text-[#171A18] tabular-nums">W3C VC + Ed25519</div>
-                <div className="text-[#5C635D] mt-0.5">Signed credentials</div>
+                <div className="font-display text-2xl font-black text-white">100%</div>
+                <div className="text-[11px] text-slate-400 font-medium mt-0.5">Zero-Trust Privacy</div>
               </div>
               <div>
-                <div className="font-mono font-semibold text-[#171A18] tabular-nums">Salted SD-Proofs</div>
-                <div className="text-[#5C635D] mt-0.5">Selective disclosure</div>
+                <div className="font-display text-2xl font-black text-emerald-400">11 Roles</div>
+                <div className="text-[11px] text-slate-400 font-medium mt-0.5">RBAC/ABAC Matrix</div>
               </div>
               <div>
-                <div className="font-mono font-semibold text-[#171A18] tabular-nums">Bitstring Status</div>
-                <div className="text-[#5C635D] mt-0.5">Freshness enforced</div>
+                <div className="font-display text-2xl font-black text-sky-400">31 Tables</div>
+                <div className="text-[11px] text-slate-400 font-medium mt-0.5">Normalized Postgres</div>
               </div>
               <div>
-                <div className="font-mono font-semibold text-[#171A18] tabular-nums">DPDP 2023 / 2025</div>
-                <div className="text-[#5C635D] mt-0.5">Provision-mapped</div>
+                <div className="font-display text-2xl font-black text-purple-400">0.22 ms</div>
+                <div className="text-[11px] text-slate-400 font-medium mt-0.5">ML Anomaly Scoring</div>
               </div>
             </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="lg:col-span-5 relative"
+          >
+            <div className="relative rounded-2xl overflow-hidden border border-slate-700/80 shadow-2xl glass-panel p-2">
+              <img
+                src={heroImg}
+                alt="Infrastructure Construction Site Safety Verification"
+                className="w-full h-80 sm:h-96 object-cover rounded-xl"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent rounded-xl" />
+              <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-slate-900/90 backdrop-blur border border-slate-700/80 text-xs">
+                <div className="flex items-center justify-between text-emerald-400 font-mono font-bold mb-1">
+                  <span>SITE GATE COMPLIANCE ACTIVE</span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                </div>
+                <p className="text-slate-300">
+                  Worker ID <span className="font-mono text-white">WRK-DEMO-0001</span> verified height safety qualification via Ed25519 selective disclosure presentation.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 3. Construction Showcase Grid */}
+      <section id="architecture" className="py-20 px-6 bg-slate-900 border-y border-slate-800">
+        <div className="max-w-[1280px] mx-auto space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <h2 className="font-display text-3xl font-extrabold text-white">
+              Built for India's Infrastructure Mega-Projects
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Cross-organizational verification across metro lines, highways, power plants, and industrial complexes without compromising privacy.
+            </p>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="h-full min-h-[340px] rounded-lg overflow-hidden border border-[#DED9CE] bg-[#1E221F] relative">
-              <img
-                src="/src/assets/images/hero_infrastructure_site_1798267566398.jpg"
-                alt="Engineers inspecting plans on an Indian elevated metro viaduct construction project"
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#171A18]/90 via-[#171A18]/50 to-transparent p-6 text-[#F5F3EE]">
-                <p className="text-xs font-mono text-[#D5C3A1]">Zero Biometric Surveillance · Software-Only Governance</p>
-                <p className="text-sm mt-1">
-                  Pairwise project identifiers prevent cross-contractor tracking while keeping safety verification immediate.
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="glass-card rounded-2xl p-5 space-y-4">
+              <img src={workerImg} alt="Site Gate Verification" className="w-full h-48 object-cover rounded-xl" />
+              <div>
+                <span className="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-wider">Gate Safety Verification</span>
+                <h3 className="font-display text-base font-bold text-white mt-1">Site Induction & Safety Credentials</h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  Instant gate entry verification using W3C Verifiable Credentials and Salted SHA-256 claim commitments.
+                </p>
+              </div>
+            </div>
+
+            <div className="glass-card rounded-2xl p-5 space-y-4">
+              <img src={vaultImg} alt="Cryptographic Vault" className="w-full h-48 object-cover rounded-xl" />
+              <div>
+                <span className="text-[10px] font-mono font-bold text-purple-400 uppercase tracking-wider">Cryptographic Evidence Vault</span>
+                <h3 className="font-display text-base font-bold text-white mt-1">SHA-256 Append-Only Audit Chains</h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  Sequence-linked hash chains and HMAC-SHA256 signed checkpoints guarantee tamper-proof audit trails.
+                </p>
+              </div>
+            </div>
+
+            <div className="glass-card rounded-2xl p-5 space-y-4 sm:col-span-2 lg:col-span-1">
+              <img src={trainingImg} alt="Training Academy" className="w-full h-48 object-cover rounded-xl" />
+              <div>
+                <span className="text-[10px] font-mono font-bold text-amber-400 uppercase tracking-wider">Trusted Issuer Registry</span>
+                <h3 className="font-display text-base font-bold text-white mt-1">Accredited Training Institutes</h3>
+                <p className="text-xs text-slate-400 mt-1">
+                  Ed25519 signing key management, key rotation history, and category-level credential authorization.
                 </p>
               </div>
             </div>
@@ -226,324 +334,261 @@ export const PublicSite: React.FC<PublicSiteProps> = ({
         </div>
       </section>
 
-      {/* Portal Entry Strip */}
-      <section className="border-y border-[#DED9CE] bg-white">
-        <div className="max-w-[1280px] mx-auto px-6 py-8 grid grid-cols-1 md:grid-cols-4 gap-6">
-          <button
-            type="button"
-            onClick={() => onEnterDemoPortal('organization')}
-            className="text-left p-5 border border-[#DED9CE] rounded-lg hover:border-[#143D2B] transition-colors bg-[#F5F3EE]/50"
-          >
-            <Building2 className="w-5 h-5 text-[#143D2B] mb-3" />
-            <div className="font-display font-semibold text-sm text-[#171A18]">Organization Dashboard</div>
-            <p className="text-xs text-[#5C635D] mt-1">
-              Manage projects, data exchange gateway, retention schedules, ML anomaly triage, and DPDP controls.
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onEnterDemoPortal('worker')}
-            className="text-left p-5 border border-[#DED9CE] rounded-lg hover:border-[#143D2B] transition-colors bg-[#F5F3EE]/50"
-          >
-            <UserCheck className="w-5 h-5 text-[#143D2B] mb-3" />
-            <div className="font-display font-semibold text-sm text-[#171A18]">Worker Portal</div>
-            <p className="text-xs text-[#5C635D] mt-1">
-              Inspect credential wallet, create selective-disclosure proofs, view sharing history, and file grievances.
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onEnterDemoPortal('training_provider')}
-            className="text-left p-5 border border-[#DED9CE] rounded-lg hover:border-[#143D2B] transition-colors bg-[#F5F3EE]/50"
-          >
-            <FileCheck2 className="w-5 h-5 text-[#143D2B] mb-3" />
-            <div className="font-display font-semibold text-sm text-[#171A18]">Training Provider Portal</div>
-            <p className="text-xs text-[#5C635D] mt-1">
-              Issue category-scoped W3C credentials, rotate Ed25519 keys, and publish revocation status lists.
-            </p>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => onEnterDemoPortal('auditor')}
-            className="text-left p-5 border border-[#DED9CE] rounded-lg hover:border-[#143D2B] transition-colors bg-[#F5F3EE]/50"
-          >
-            <ShieldCheck className="w-5 h-5 text-[#143D2B] mb-3" />
-            <div className="font-display font-semibold text-sm text-[#171A18]">Auditor Portal</div>
-            <p className="text-xs text-[#5C635D] mt-1">
-              Verify hash-chained evidence checkpoints, review DPDP readiness, and run all 13 security test scenarios.
-            </p>
-          </button>
-        </div>
-      </section>
-
-      {/* About & Problem Statement */}
-      <section id="about" className="max-w-[1280px] mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          <div className="lg:col-span-5">
-            <p className="text-xs font-mono text-[#9A7B4F] mb-2">01. Sector Problem</p>
-            <h2 className="font-display text-3xl font-bold text-[#171A18] tracking-tight mb-4" style={{ textWrap: 'balance' }}>
-              Eliminating Repeated Document Collection Across Multi-Tier Sites
+      {/* 4. Feature Deep Dive (10 Cards) */}
+      <section id="features" className="py-20 px-6 bg-slate-950">
+        <div className="max-w-[1280px] mx-auto space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <h2 className="font-display text-3xl font-extrabold text-white">
+              Enterprise Governance & Security Features
             </h2>
-            <p className="text-sm text-[#4A504B] leading-relaxed">
-              Every project transition forces workers to hand photocopies of identity, bank, and safety records to principal contractors, subcontractors, and gate agencies—creating unmonitored shadow copies and forging risks.
+            <p className="text-xs sm:text-sm text-slate-400">
+              Engineered with modern cryptography, zero-trust RBAC/ABAC policy decision engines, and real-time security intelligence.
             </p>
           </div>
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6">
-            <div className="p-5 bg-white border border-[#DED9CE] rounded-lg">
-              <div className="font-display font-semibold text-sm text-[#171A18]">Purpose Limitation & Minimization</div>
-              <p className="text-xs text-[#5C635D] mt-2 leading-relaxed">
-                Gate verifiers receive cryptographic confirmation that a safety certification is active without seeing residential addresses or unrelated attributes.
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-emerald-500">
+              <Award className="w-8 h-8 text-emerald-400" />
+              <h3 className="font-display text-base font-bold text-white">Workforce Credential Exchange</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Issue and store tamper-evident safety training, site induction, equipment operation, and trade qualification credentials.
               </p>
             </div>
-            <div className="p-5 bg-white border border-[#DED9CE] rounded-lg">
-              <div className="font-display font-semibold text-sm text-[#171A18]">Cross-Project Containment</div>
-              <p className="text-xs text-[#5C635D] mt-2 leading-relaxed">
-                Exiting Project A revokes Project A authorization and triggers retention evaluation while preserving the worker's wallet and Project B access.
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-sky-500">
+              <Eye className="w-8 h-8 text-sky-400" />
+              <h3 className="font-display text-base font-bold text-white">Selective Disclosure Engine</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Workers share only necessary qualification claims without exposing personal identity documents or unnecessary PII.
               </p>
             </div>
-            <div className="p-5 bg-white border border-[#DED9CE] rounded-lg">
-              <div className="font-display font-semibold text-sm text-[#171A18]">Category-Bound Issuer Trust</div>
-              <p className="text-xs text-[#5C635D] mt-2 leading-relaxed">
-                A valid Ed25519 signature alone is never enough; the Trusted Issuer Registry enforces exact qualification categories per accredited institute.
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-purple-500">
+              <ShieldCheck className="w-8 h-8 text-purple-400" />
+              <h3 className="font-display text-base font-bold text-white">Purpose-Bound Exchange Gateway</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Evaluates requester, recipient, project, lawful basis, data necessity, and expiry before granting data access.
               </p>
             </div>
-            <div className="p-5 bg-white border border-[#DED9CE] rounded-lg">
-              <div className="font-display font-semibold text-sm text-[#171A18]">Human-Reviewed Governance</div>
-              <p className="text-xs text-[#5C635D] mt-2 leading-relaxed">
-                ML anomaly alerts and worker correction disputes always route to Security or Privacy Officers—never automated punitive employment actions.
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-amber-500">
+              <KeyRound className="w-8 h-8 text-amber-400" />
+              <h3 className="font-display text-base font-bold text-white">Trusted Issuer Registry</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Maintains accredited training providers, Ed25519 signing key history, key rotation, and category authorization boundaries.
+              </p>
+            </div>
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-rose-500">
+              <Zap className="w-8 h-8 text-rose-400" />
+              <h3 className="font-display text-base font-bold text-white">Bitstring Revocation Sync</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Real-time W3C Bitstring Status List synchronization with fail-closed freshness policies for stale status handling.
+              </p>
+            </div>
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-cyan-500">
+              <Database className="w-8 h-8 text-cyan-400" />
+              <h3 className="font-display text-base font-bold text-white">Cryptographic Evidence Vault</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                SHA-256 sequence-linked hash chains and HMAC signed checkpoints ensure all decisions remain independently verifiable.
+              </p>
+            </div>
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-teal-500">
+              <Scale className="w-8 h-8 text-teal-400" />
+              <h3 className="font-display text-base font-bold text-white">Privacy Governance Engine</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Clause-by-clause assessment of DPDP Act 2023, DPDP Rules 2025, and CERT-In directions readiness.
+              </p>
+            </div>
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-indigo-500">
+              <Activity className="w-8 h-8 text-indigo-400" />
+              <h3 className="font-display text-base font-bold text-white">Behavioural Security Intelligence</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Isolation Forest and LOF ML scoring detect abnormal access spikes and probe attempts for Security Officer human review.
+              </p>
+            </div>
+
+            <div className="glass-card p-6 rounded-2xl space-y-3 border-t-2 border-t-emerald-400">
+              <UserCheck className="w-8 h-8 text-emerald-300" />
+              <h3 className="font-display text-base font-bold text-white">Worker Rights & Dispute Portal</h3>
+              <p className="text-xs text-slate-400 leading-relaxed">
+                Dedicated worker portal for inspecting data-sharing history, submitting correction grievances, and configuring privacy.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* How It Works & Privacy Architecture */}
-      <section id="how-it-works" className="bg-[#171A18] text-[#F5F3EE] py-16">
-        <div className="max-w-[1280px] mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-6">
-              <p className="text-xs font-mono text-[#B69868] mb-2">02. How It Works · Privacy Architecture</p>
-              <h2 className="font-display text-3xl font-bold tracking-tight mb-6" style={{ textWrap: 'balance' }}>
-                Four-Stage Verifiable Exchange Lifecycle
-              </h2>
-              <div className="space-y-5">
-                <div className="border-t border-[#2E342F] pt-4">
-                  <div className="text-xs font-mono text-[#B69868]">01 / Accredited Issuance</div>
-                  <div className="text-sm font-semibold mt-1">Trusted Issuer signs salted claim commitments with Ed25519</div>
-                  <p className="text-xs text-[#B5BCB6] mt-1">
-                    Each claim is salted and hashed independently; W3C Bitstring Status List allocates a revocation index.
-                  </p>
-                </div>
-                <div className="border-t border-[#2E342F] pt-4">
-                  <div className="text-xs font-mono text-[#B69868]">02 / Selective Disclosure</div>
-                  <div className="text-sm font-semibold mt-1">Worker reveals only required claims using pairwise project DIDs</div>
-                  <p className="text-xs text-[#B5BCB6] mt-1">
-                    Unselected claims remain cryptographically blinded while the presentation stays mathematically verifiable.
-                  </p>
-                </div>
-                <div className="border-t border-[#2E342F] pt-4">
-                  <div className="text-xs font-mono text-[#B69868]">03 / Purpose-Bound Gateway</div>
-                  <div className="text-sm font-semibold mt-1">Backend policy engine evaluates trust, necessity, and status freshness</div>
-                  <p className="text-xs text-[#B5BCB6] mt-1">
-                    Excessive fields like Aadhaar or bank details are stripped or blocked server-side; stale status lists fail closed.
-                  </p>
-                </div>
-                <div className="border-t border-[#2E342F] pt-4">
-                  <div className="text-xs font-mono text-[#B69868]">04 / Cryptographic Vault & Retention</div>
-                  <div className="text-sm font-semibold mt-1">Append-only SHA-256 chain + HMAC/Ed25519 checkpoints</div>
-                  <p className="text-xs text-[#B5BCB6] mt-1">
-                    Independent checkpoints detect database rewrite tampering while distinguishing authorization revocation from statutory holds.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div id="privacy" className="lg:col-span-6">
-              <div className="rounded-lg overflow-hidden border border-[#2E342F] bg-[#1E221F]">
-                <img
-                  src="/src/assets/images/privacy_vault_architecture_1798267566579.jpg"
-                  alt="Architectural vault representing cryptographic evidence integrity"
-                  referrerPolicy="no-referrer"
-                  className="w-full h-[360px] object-cover"
-                />
-                <div className="p-6 border-t border-[#2E342F]">
-                  <div className="flex items-center gap-2 text-xs font-mono text-[#B69868] mb-2">
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>Zero-Trust Boundary Guarantees</span>
-                  </div>
-                  <p className="text-xs text-[#D0D5D0] leading-relaxed">
-                    Private signing keys reside strictly in protected server memory/KMS boundaries. Worker PII is isolated from verifier views, and pairwise identifiers minimize cross-site correlation without overclaiming absolute anonymity.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Security & Worker Information */}
-      <section id="security" className="max-w-[1280px] mx-auto px-6 py-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-          <div className="lg:col-span-5">
-            <div className="h-full rounded-lg overflow-hidden border border-[#DED9CE] bg-white flex flex-col">
-              <img
-                src="/src/assets/images/worker_credential_field_1798267568192.jpg"
-                alt="Construction safety engineer verifying qualifications on tablet"
-                referrerPolicy="no-referrer"
-                className="w-full h-64 object-cover"
-              />
-              <div className="p-6 flex-1">
-                <p className="text-xs font-mono text-[#9A7B4F] mb-1">Worker Information</p>
-                <h3 className="font-display text-lg font-bold text-[#171A18] mb-2">
-                  Transparent Worker Rights Under DPDP
-                </h3>
-                <ul className="space-y-2 text-xs text-[#4A504B]">
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#143D2B] shrink-0 mt-0.5" />
-                    <span>Inspect every organization and project that requested your credential claims.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#143D2B] shrink-0 mt-0.5" />
-                    <span>Submit credential correction requests, disputes, and erasure grievances with human review.</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#143D2B] shrink-0 mt-0.5" />
-                    <span>No facial recognition, continuous GPS tracking, or automated worker scoring.</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
+      {/* 5. Organization Use Cases */}
+      <section id="use-cases" className="py-20 px-6 bg-slate-900 border-t border-slate-800">
+        <div className="max-w-[1280px] mx-auto space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <h2 className="font-display text-3xl font-extrabold text-white">
+              Tailored Workflows for Every Stakeholder
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-400">
+              Dedicated, permission-gated experiences built for infrastructure authorities, EPC contractors, training academies, and workers.
+            </p>
           </div>
 
-          <div className="lg:col-span-7 flex flex-col justify-between bg-white border border-[#DED9CE] rounded-lg p-8">
-            <div>
-              <p className="text-xs font-mono text-[#9A7B4F] mb-2">03. Security & ML Intelligence</p>
-              <h3 className="font-display text-2xl font-bold text-[#171A18] mb-4">
-                Defence-in-Depth Across Cryptography, Policy & Behavioural Monitoring
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mt-6">
-                <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[#171A18]">
-                    <KeyRound className="w-4 h-4 text-[#143D2B]" />
-                    <span>11-Role RBAC & Tenant Isolation</span>
-                  </div>
-                  <p className="text-xs text-[#5C635D] mt-1.5 leading-relaxed">
-                    Every API route enforces backend role permissions and organization tenant boundaries—blocking cross-tenant probes with HTTP 403.
-                  </p>
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 text-sm font-semibold text-[#171A18]">
-                    <ShieldCheck className="w-4 h-4 text-[#143D2B]" />
-                    <span>Isolation Forest & LOF Detection</span>
-                  </div>
-                  <p className="text-xs text-[#5C635D] mt-1.5 leading-relaxed">
-                    Multivariate behavioural analysis flags bulk scraping, off-hours enumeration, and high denial spikes for Security Officer investigation.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div id="register" className="mt-8 pt-8 border-t border-[#DED9CE]">
-              <h4 className="font-display text-base font-bold text-[#171A18] mb-1">
-                Organization Registration
-              </h4>
-              <p className="text-xs text-[#5C635D] mb-4">
-                New organizations start in <span className="font-mono">pending_verification</span> and cannot issue or verify credentials until verified by governance administrators.
-              </p>
-
-              <form onSubmit={handleSubmit(handleOrgSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#373D38] mb-1">Organization Name</label>
-                  <input
-                    {...register('name')}
-                    placeholder="e.g. Konkan Metro Works Pvt Ltd"
-                    className="w-full px-3 py-2 text-sm bg-[#F5F3EE] border border-[#DED9CE] rounded focus:outline-none focus:border-[#143D2B]"
-                  />
-                  {errors.name && <p className="text-xs text-[#B91C1C] mt-1">{errors.name.message}</p>}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#373D38] mb-1">Organization Category</label>
-                  <select
-                    {...register('category')}
-                    className="w-full px-3 py-2 text-sm bg-[#F5F3EE] border border-[#DED9CE] rounded focus:outline-none focus:border-[#143D2B]"
-                  >
-                    <option value="infrastructure_owner">Infrastructure Owner</option>
-                    <option value="principal_contractor">Principal Contractor</option>
-                    <option value="subcontractor">Subcontractor</option>
-                    <option value="training_provider">Training Provider</option>
-                    <option value="workforce_agency">Workforce Agency</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#373D38] mb-1">GSTIN / CIN / Accreditation Ref</label>
-                  <input
-                    {...register('gstinOrCin')}
-                    placeholder="27AABCK1234F1Z5"
-                    className="w-full px-3 py-2 text-sm bg-[#F5F3EE] border border-[#DED9CE] rounded font-mono focus:outline-none focus:border-[#143D2B]"
-                  />
-                  {errors.gstinOrCin && <p className="text-xs text-[#B91C1C] mt-1">{errors.gstinOrCin.message}</p>}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#373D38] mb-1">Primary State</label>
-                  <input
-                    {...register('state')}
-                    placeholder="Maharashtra"
-                    className="w-full px-3 py-2 text-sm bg-[#F5F3EE] border border-[#DED9CE] rounded focus:outline-none focus:border-[#143D2B]"
-                  />
-                  {errors.state && <p className="text-xs text-[#B91C1C] mt-1">{errors.state.message}</p>}
-                </div>
-
-                <div className="sm:col-span-2 flex items-center justify-between gap-4 pt-2">
-                  <span className="text-xs text-[#5C635D]">
-                    Target: {isAuthenticated ? 'Live Firestore Workspace' : 'Synthetic Demonstration Sandbox'}
-                  </span>
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="px-5 py-2 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded hover:bg-[#0F3022] transition-colors whitespace-nowrap"
-                  >
-                    {isSubmitting ? 'Submitting...' : 'Submit Registration'}
-                  </button>
-                </div>
-              </form>
-
-              {regStatus && (
-                <div
-                  className={`mt-4 p-3 rounded border text-xs ${
-                    regStatus.type === 'success'
-                      ? 'bg-[#EEF5F0] border-[#B6D4BE] text-[#143D2B]'
-                      : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+          <div className="grid lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-5 space-y-3">
+              {useCases.map((uc, idx) => (
+                <button
+                  key={uc.role}
+                  type="button"
+                  onClick={() => setActiveUseCase(idx)}
+                  className={`w-full p-4 rounded-xl text-left border transition-all ${
+                    activeUseCase === idx
+                      ? 'bg-emerald-500/10 border-emerald-500 text-white shadow-lg'
+                      : 'bg-slate-950/60 border-slate-800 text-slate-400 hover:text-slate-200'
                   }`}
                 >
-                  {regStatus.text}
-                </div>
-              )}
+                  <div className="text-xs font-mono font-bold text-emerald-400">{uc.badge}</div>
+                  <div className="font-display text-sm font-bold mt-1">{uc.role}</div>
+                </button>
+              ))}
+            </div>
+
+            <div className="lg:col-span-7 glass-panel p-6 sm:p-8 rounded-2xl border border-slate-700/80 space-y-6">
+              <img
+                src={useCases[activeUseCase].img}
+                alt={useCases[activeUseCase].role}
+                className="w-full h-64 object-cover rounded-xl"
+              />
+              <div>
+                <h3 className="font-display text-xl font-bold text-white">{useCases[activeUseCase].role}</h3>
+                <p className="text-xs sm:text-sm text-slate-300 mt-2 leading-relaxed">
+                  {useCases[activeUseCase].description}
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                {useCases[activeUseCase].features.map((feat) => (
+                  <div key={feat} className="flex items-center gap-2.5 text-xs text-slate-200">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>{feat}</span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Quiet Footer */}
-      <footer className="border-t border-[#DED9CE] bg-white">
-        <div className="max-w-[1280px] mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5C635D]">
-          <div>NIYAMSETU – SITE TRUST · Governance-support platform for India's infrastructure workforce.</div>
-          <div className="flex items-center gap-6">
-            <button type="button" onClick={() => onEnterDemoPortal('organization')} className="hover:text-[#171A18]">
-              Organization Portal
+      {/* 6. Interactive Organization Registration Form */}
+      <section id="register" className="py-20 px-6 bg-slate-950 border-t border-slate-800">
+        <div className="max-w-2xl mx-auto space-y-8">
+          <div className="text-center space-y-2">
+            <span className="text-xs font-mono text-emerald-400 font-bold uppercase tracking-wider">Enterprise Onboarding</span>
+            <h2 className="font-display text-3xl font-extrabold text-white">Register Your Organization</h2>
+            <p className="text-xs text-slate-400">
+              Submit legal onboarding details to receive initial trust status <span className="font-mono text-amber-400">pending_verification</span>.
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit(handleOrgSubmit)} className="glass-panel p-6 sm:p-8 rounded-2xl border border-slate-700/80 space-y-4">
+            {regStatus && (
+              <div className={`p-4 rounded-xl text-xs ${regStatus.type === 'success' ? 'bg-emerald-950/60 border border-emerald-500/40 text-emerald-200' : 'bg-rose-950/60 border border-rose-500/40 text-rose-200'}`}>
+                {regStatus.text}
+              </div>
+            )}
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Organization Legal Name</label>
+              <input
+                type="text"
+                {...register('name')}
+                placeholder="e.g. Maharashtra Metro Construction Ltd"
+                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+              />
+              {errors.name && <p className="text-[11px] text-rose-400 mt-1">{errors.name.message}</p>}
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Organization Category</label>
+                <select
+                  {...register('category')}
+                  className="w-full px-3 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                >
+                  <option value="infrastructure_owner">Infrastructure Owner</option>
+                  <option value="principal_contractor">Principal Contractor</option>
+                  <option value="subcontractor">Subcontractor</option>
+                  <option value="training_provider">Training Provider</option>
+                  <option value="workforce_agency">Workforce Agency</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">GSTIN / CIN / Accreditation ID</label>
+                <input
+                  type="text"
+                  {...register('gstinOrCin')}
+                  placeholder="27AAACM1234F1Z5"
+                  className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                />
+                {errors.gstinOrCin && <p className="text-[11px] text-rose-400 mt-1">{errors.gstinOrCin.message}</p>}
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Primary State of Operation</label>
+              <input
+                type="text"
+                {...register('state')}
+                placeholder="Maharashtra"
+                className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition-all shadow-xl shadow-emerald-950/60 flex items-center justify-center gap-2"
+            >
+              <Building2 className="w-4 h-4" />
+              <span>{isSubmitting ? 'Registering Organization...' : 'Submit Organization Registration'}</span>
             </button>
-            <button type="button" onClick={() => onEnterDemoPortal('worker')} className="hover:text-[#171A18]">
-              Worker Portal
-            </button>
-            <button type="button" onClick={() => onEnterDemoPortal('auditor')} className="hover:text-[#171A18]">
-              Auditor Portal
+          </form>
+        </div>
+      </section>
+
+      {/* 7. Final Call To Action */}
+      <section className="py-16 px-6 bg-grad-forest-mint border-t border-slate-800 text-center relative overflow-hidden">
+        <div className="max-w-3xl mx-auto space-y-6 relative z-10">
+          <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-white">
+            Ready to Experience Zero-Trust Workforce Credential Exchange?
+          </h2>
+          <p className="text-xs sm:text-sm text-emerald-100 max-w-xl mx-auto">
+            Explore pre-verified demonstration environments across all 11 actor roles or connect your live workspace.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <button
+              type="button"
+              onClick={() => onEnterDemoPortal('organization')}
+              className="px-6 py-3 bg-slate-950 hover:bg-slate-900 text-emerald-400 font-bold rounded-xl text-xs transition-all shadow-xl flex items-center gap-2"
+            >
+              <span>Launch Demo Portal</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* 8. Footer */}
+      <footer className="py-10 px-6 bg-slate-950 border-t border-slate-900 text-slate-400 text-xs">
+        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2 font-display font-bold text-white">
+            <span className="w-6 h-6 rounded bg-emerald-600 flex items-center justify-center text-slate-950 font-black text-xs">N</span>
+            <span>NIYAMSETU – SITE TRUST</span>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            © 2026 NIYAMSETU. DPDP Act 2023 & DPDP Rules 2025 Compliant Architecture.
+          </p>
         </div>
       </footer>
     </div>

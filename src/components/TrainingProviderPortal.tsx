@@ -7,6 +7,8 @@ import { demoApi } from '../api/demoClient.ts';
 import type { CredentialCategory } from '../shared/types.ts';
 import { StatusTag } from './StatusTag.tsx';
 
+import trainingImg from '../assets/images/training_institute_lab_1798267567770.jpg';
+
 type ProviderTab =
   | 'profile'
   | 'authorization'
@@ -141,20 +143,20 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
 
   return (
     <div className="space-y-6">
-      <div className="bg-white border border-[#DED9CE] rounded-lg p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="glass-panel rounded-2xl border border-slate-800 p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-mono text-[#9A7B4F]">Trusted Training Provider Portal</p>
-          <h2 className="font-display text-xl font-bold text-[#171A18] mt-0.5">{issuer?.orgName}</h2>
-          <p className="text-xs text-[#5C635D] mt-1">
-            Accreditation <span className="font-mono">{issuer?.accreditationRef}</span> · Active Key <span className="font-mono">{issuer?.activeKeyId}</span>
+          <p className="text-xs font-mono font-bold text-amber-400">Trusted Training Provider Portal</p>
+          <h2 className="font-display text-xl font-bold text-white mt-1">{issuer?.orgName}</h2>
+          <p className="text-xs text-slate-400 mt-1">
+            Accreditation <span className="font-mono text-slate-200">{issuer?.accreditationRef}</span> · Active Key <span className="font-mono text-amber-400">{issuer?.activeKeyId}</span>
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <label className="text-xs text-[#5C635D]">Issuer Context:</label>
+          <label className="text-xs text-slate-400 font-semibold">Issuer Context:</label>
           <select
             value={selectedOrgId}
             onChange={(e) => setSelectedOrgId(e.target.value)}
-            className="px-3 py-1.5 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded"
+            className="px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500"
           >
             {data.issuers.map((i) => (
               <option key={i.orgId} value={i.orgId}>
@@ -165,16 +167,16 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-1.5 border-b border-[#DED9CE] pb-3">
+      <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs font-medium rounded transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap ${
               tab === t.id
-                ? 'bg-[#143D2B] text-[#F5F3EE]'
-                : 'bg-white border border-[#DED9CE] text-[#373D38] hover:bg-[#ECE9E1]'
+                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30 shadow-md'
+                : 'bg-slate-900/60 border border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
           >
             {t.label}
@@ -184,10 +186,10 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
 
       {feedback && (
         <div
-          className={`p-3 rounded border text-xs ${
+          className={`p-3.5 rounded-xl border text-xs ${
             feedback.type === 'ok'
-              ? 'bg-[#EEF5F0] border-[#B6D4BE] text-[#143D2B]'
-              : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+              ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200'
+              : 'bg-rose-950/60 border-rose-500/40 text-rose-200'
           }`}
         >
           {feedback.text}
@@ -196,19 +198,19 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
 
       {tab === 'issue' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <form onSubmit={handleSubmit(onIssueSubmit)} className="lg:col-span-6 bg-white border border-[#DED9CE] rounded-lg p-6 space-y-4">
-            <h3 className="font-display text-base font-bold text-[#171A18]">
+          <form onSubmit={handleSubmit(onIssueSubmit)} className="lg:col-span-6 glass-panel rounded-2xl border border-slate-800 p-6 space-y-4">
+            <h3 className="font-display text-base font-bold text-white">
               Issue W3C Verifiable Credential (Ed25519 + Salted SD)
             </h3>
-            <p className="text-xs text-[#5C635D]">
-              Authorized categories for this issuer: <span className="font-mono text-[#171A18]">{issuer?.authorizedCategories.join(', ')}</span>. Selecting an unauthorized category tests backend category-authorization rejection.
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Authorized categories for this issuer: <span className="font-mono text-amber-400 font-semibold">{issuer?.authorizedCategories.join(', ')}</span>. Selecting an unauthorized category tests backend category-authorization rejection.
             </p>
 
             <div>
-              <label className="block text-xs font-medium text-[#373D38] mb-1">Recipient Worker</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Recipient Worker</label>
               <select
                 {...register('workerId')}
-                className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded font-mono"
+                className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-amber-500"
               >
                 {data.workers.slice(0, 30).map((w) => (
                   <option key={w.id} value={w.id}>
@@ -219,10 +221,10 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#373D38] mb-1">Credential Category</label>
+              <label className="block text-xs font-semibold text-slate-300 mb-1">Credential Category</label>
               <select
                 {...register('category')}
-                className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded"
+                className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -234,19 +236,19 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-medium text-[#373D38] mb-1">Training Level</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Training Level</label>
                 <input
                   {...register('trainingLevel')}
-                  className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded"
+                  className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-amber-500"
                 />
-                {errors.trainingLevel && <p className="text-xs text-[#991B1B] mt-1">{errors.trainingLevel.message}</p>}
+                {errors.trainingLevel && <p className="text-xs text-rose-400 mt-1">{errors.trainingLevel.message}</p>}
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#373D38] mb-1">Validity Window (Days)</label>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Validity Window (Days)</label>
                 <input
                   type="number"
                   {...register('expiryDays', { valueAsNumber: true })}
-                  className="w-full px-3 py-2 text-xs bg-[#F5F3EE] border border-[#DED9CE] rounded font-mono"
+                  className="w-full px-3 py-2 text-xs bg-slate-900 border border-slate-700 rounded-xl font-mono text-white focus:outline-none focus:border-amber-500"
                 />
               </div>
             </div>
@@ -254,22 +256,21 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-4 py-2 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded hover:bg-[#0F3022]"
+              className="px-5 py-2.5 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl shadow-lg transition-colors"
             >
               {isSubmitting ? 'Signing & Issuing...' : 'Sign & Issue Verifiable Credential'}
             </button>
           </form>
 
-          <div className="lg:col-span-6 bg-white border border-[#DED9CE] rounded-lg overflow-hidden">
+          <div className="lg:col-span-6 glass-panel rounded-2xl border border-slate-800 overflow-hidden flex flex-col justify-between">
             <img
-              src="/src/assets/images/training_institute_lab_1798267567770.jpg"
+              src={trainingImg}
               alt="Industrial safety and crane equipment certification center"
-              referrerPolicy="no-referrer"
               className="w-full h-56 object-cover"
             />
             <div className="p-6 text-xs space-y-2">
-              <div className="font-display font-bold text-sm text-[#171A18]">Issuance Cryptographic Guarantees</div>
-              <p className="text-[#5C635D]">
+              <div className="font-display font-bold text-sm text-white">Issuance Cryptographic Guarantees</div>
+              <p className="text-slate-400 leading-relaxed">
                 Every credential is bound to the worker's pairwise project DID, allocated an index on the W3C Bitstring Status List, and signed with the issuer's active Ed25519 key stored inside the server key boundary.
               </p>
             </div>
@@ -278,20 +279,20 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
       )}
 
       {tab === 'authorization' && issuer && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-6 space-y-4 text-xs">
+        <div className="glass-panel rounded-2xl border border-slate-800 p-6 space-y-4 text-xs">
           <div className="flex items-center justify-between">
-            <h3 className="font-display text-base font-bold text-[#171A18]">Category & Trust Scope</h3>
+            <h3 className="font-display text-base font-bold text-white">Category & Trust Scope</h3>
             <StatusTag status={issuer.trustStatus} />
           </div>
-          <p className="text-[#5C635D]">
-            A valid Ed25519 signature alone never establishes qualification validity. The verifier checks whether <span className="font-mono">{issuer.orgId}</span> is explicitly authorized for the presented category.
+          <p className="text-slate-400 leading-relaxed">
+            A valid Ed25519 signature alone never establishes qualification validity. The verifier checks whether <span className="font-mono text-amber-400">{issuer.orgId}</span> is explicitly authorized for the presented category.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {CATEGORIES.map((cat) => {
               const allowed = issuer.authorizedCategories.includes(cat);
               return (
-                <div key={cat} className="p-3 bg-[#F5F3EE] border border-[#DED9CE] rounded flex items-center justify-between">
-                  <span className="font-medium text-[#171A18]">{cat}</span>
+                <div key={cat} className="p-3 bg-slate-900 border border-slate-800 rounded-xl flex items-center justify-between">
+                  <span className="font-medium text-white">{cat}</span>
                   <StatusTag status={allowed ? 'verified' : 'denied'} />
                 </div>
               );
@@ -303,10 +304,10 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
       {tab === 'templates' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {CATEGORIES.map((cat, idx) => (
-            <div key={cat} className="bg-white border border-[#DED9CE] rounded-lg p-5 text-xs space-y-2">
-              <div className="font-mono text-[#9A7B4F]">TPL-W3C-0{idx + 1}</div>
-              <div className="font-display font-bold text-sm text-[#171A18]">{cat}</div>
-              <p className="text-[#5C635D]">
+            <div key={cat} className="glass-card rounded-2xl p-5 text-xs space-y-2 border border-slate-800">
+              <div className="font-mono text-amber-400 font-bold">TPL-W3C-0{idx + 1}</div>
+              <div className="font-display font-bold text-sm text-white">{cat}</div>
+              <p className="text-slate-400">
                 Claims: qualificationValid, category, trainingLevel, expiryYear, assessmentScorePct (hidden by default)
               </p>
             </div>
@@ -315,32 +316,32 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
       )}
 
       {(tab === 'history' || tab === 'revoke') && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg overflow-hidden">
+        <div className="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F5F3EE] border-b border-[#DED9CE] text-[#5C635D]">
+            <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
               <tr>
-                <th className="py-3 px-4 font-medium">Credential ID</th>
-                <th className="py-3 px-4 font-medium">Worker</th>
-                <th className="py-3 px-4 font-medium">Category</th>
-                <th className="py-3 px-4 font-medium">Status Index</th>
-                <th className="py-3 px-4 font-medium">Lifecycle</th>
-                <th className="py-3 px-4 font-medium">Actions</th>
+                <th className="py-3.5 px-4 font-semibold">Credential ID</th>
+                <th className="py-3.5 px-4 font-semibold">Worker</th>
+                <th className="py-3.5 px-4 font-semibold">Category</th>
+                <th className="py-3.5 px-4 font-semibold">Status Index</th>
+                <th className="py-3.5 px-4 font-semibold">Lifecycle</th>
+                <th className="py-3.5 px-4 font-semibold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECE9E1]">
+            <tbody className="divide-y divide-slate-800">
               {issuerCredentials.map((c) => (
-                <tr key={c.id}>
-                  <td className="py-3 px-4 font-mono">{c.id}</td>
-                  <td className="py-3 px-4 font-mono">{c.credentialSubject.workerId}</td>
-                  <td className="py-3 px-4">{c.credentialSubject.category}</td>
-                  <td className="py-3 px-4 font-mono tabular-nums">#{c.credentialStatus.statusListIndex}</td>
+                <tr key={c.id} className="hover:bg-slate-900/50">
+                  <td className="py-3 px-4 font-mono font-bold text-amber-400">{c.id}</td>
+                  <td className="py-3 px-4 font-mono text-slate-300">{c.credentialSubject.workerId}</td>
+                  <td className="py-3 px-4 text-white font-medium">{c.credentialSubject.category}</td>
+                  <td className="py-3 px-4 font-mono tabular-nums text-slate-400">#{c.credentialStatus.statusListIndex}</td>
                   <td className="py-3 px-4"><StatusTag status={c.lifecycleStatus} /></td>
                   <td className="py-3 px-4 space-x-2">
                     <button
                       type="button"
                       disabled={actionBusy || c.lifecycleStatus === 'revoked'}
                       onClick={() => handleLifecycleAction(c.id, 'suspend')}
-                      className="px-2 py-1 border border-[#DED9CE] rounded hover:bg-[#F5F3EE] disabled:opacity-40"
+                      className="px-2.5 py-1 border border-slate-700 rounded-lg text-slate-300 hover:bg-slate-800 disabled:opacity-30"
                     >
                       Suspend
                     </button>
@@ -348,7 +349,7 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
                       type="button"
                       disabled={actionBusy || c.lifecycleStatus === 'revoked'}
                       onClick={() => handleLifecycleAction(c.id, 'revoke')}
-                      className="px-2 py-1 border border-[#991B1B] text-[#991B1B] rounded hover:bg-[#FEF2F2] disabled:opacity-40"
+                      className="px-2.5 py-1 border border-rose-500/40 text-rose-300 rounded-lg hover:bg-rose-950/40 disabled:opacity-30"
                     >
                       Revoke
                     </button>
@@ -361,29 +362,29 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
       )}
 
       {tab === 'keys' && issuer && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-6 space-y-4">
+        <div className="glass-panel rounded-2xl border border-slate-800 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-display text-base font-bold text-[#171A18]">Ed25519 Key Rotation History</h3>
-              <p className="text-xs text-[#5C635D]">Private keys never leave the server key vault; only SPKI public keys are registered here.</p>
+              <h3 className="font-display text-base font-bold text-white">Ed25519 Key Rotation History</h3>
+              <p className="text-xs text-slate-400 mt-0.5">Private keys never leave the server key vault; only SPKI public keys are registered here.</p>
             </div>
             <button
               type="button"
               disabled={actionBusy}
               onClick={handleRotateKey}
-              className="px-4 py-2 text-xs font-semibold bg-[#143D2B] text-[#F5F3EE] rounded"
+              className="px-4 py-2 text-xs font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl shadow-lg transition-colors"
             >
               Rotate Ed25519 Keypair
             </button>
           </div>
           <div className="space-y-3">
             {issuer.keys.map((k) => (
-              <div key={k.keyId} className="p-4 bg-[#F5F3EE] border border-[#DED9CE] rounded text-xs space-y-2">
+              <div key={k.keyId} className="p-4 bg-slate-900 border border-slate-800 rounded-xl text-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-semibold">{k.keyId} ({k.algorithm})</span>
+                  <span className="font-mono font-bold text-amber-400">{k.keyId} ({k.algorithm})</span>
                   <StatusTag status={k.status} />
                 </div>
-                <pre className="text-[11px] font-mono text-[#4A504B] overflow-x-auto">{k.publicKeyPem}</pre>
+                <pre className="text-[11px] font-mono text-slate-400 bg-slate-950 p-3 rounded-lg overflow-x-auto">{k.publicKeyPem}</pre>
               </div>
             ))}
           </div>
@@ -391,42 +392,42 @@ export const TrainingProviderPortal: React.FC<TrainingProviderPortalProps> = ({ 
       )}
 
       {tab === 'profile' && issuer && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-          <div>
-            <div className="text-[#5C635D]">Organization ID</div>
-            <div className="font-mono font-semibold mt-1">{issuer.orgId}</div>
+        <div className="glass-panel rounded-2xl border border-slate-800 p-6 grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+          <div className="p-4 bg-slate-900 rounded-xl border border-slate-800">
+            <div className="text-slate-400">Organization ID</div>
+            <div className="font-mono text-white font-semibold mt-1">{issuer.orgId}</div>
           </div>
-          <div>
-            <div className="text-[#5C635D]">Accreditation Reference</div>
-            <div className="font-mono font-semibold mt-1">{issuer.accreditationRef}</div>
+          <div className="p-4 bg-slate-900 rounded-xl border border-slate-800">
+            <div className="text-slate-400">Accreditation Reference</div>
+            <div className="font-mono text-emerald-400 font-semibold mt-1">{issuer.accreditationRef}</div>
           </div>
-          <div>
-            <div className="text-[#5C635D]">Trust Status</div>
+          <div className="p-4 bg-slate-900 rounded-xl border border-slate-800">
+            <div className="text-slate-400">Trust Status</div>
             <div className="mt-1"><StatusTag status={issuer.trustStatus} /></div>
           </div>
         </div>
       )}
 
       {tab === 'audit' && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg overflow-hidden">
+        <div className="glass-panel rounded-2xl border border-slate-800 overflow-hidden">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F5F3EE] border-b border-[#DED9CE] text-[#5C635D]">
+            <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
               <tr>
-                <th className="py-3 px-4 font-medium">Event ID</th>
-                <th className="py-3 px-4 font-medium">Type</th>
-                <th className="py-3 px-4 font-medium">Summary</th>
-                <th className="py-3 px-4 font-medium">SHA-256 Digest</th>
+                <th className="py-3.5 px-4 font-semibold">Event ID</th>
+                <th className="py-3.5 px-4 font-semibold">Type</th>
+                <th className="py-3.5 px-4 font-semibold">Summary</th>
+                <th className="py-3.5 px-4 font-semibold">SHA-256 Digest</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#ECE9E1]">
+            <tbody className="divide-y divide-slate-800">
               {data.evidenceVault.records
                 .filter((r) => r.orgId === issuer?.orgId)
                 .map((ev) => (
-                  <tr key={ev.id}>
-                    <td className="py-3 px-4 font-mono">{ev.id}</td>
-                    <td className="py-3 px-4 font-mono">{ev.eventType}</td>
-                    <td className="py-3 px-4">{ev.summary}</td>
-                    <td className="py-3 px-4 font-mono text-[11px]">{ev.recordHash.slice(0, 18)}...</td>
+                  <tr key={ev.id} className="hover:bg-slate-900/50">
+                    <td className="py-3 px-4 font-mono font-bold text-amber-400">{ev.id}</td>
+                    <td className="py-3 px-4 font-mono text-emerald-400">{ev.eventType}</td>
+                    <td className="py-3 px-4 text-white">{ev.summary}</td>
+                    <td className="py-3 px-4 font-mono text-[11px] text-slate-400">{ev.recordHash.slice(0, 18)}...</td>
                   </tr>
                 ))}
             </tbody>

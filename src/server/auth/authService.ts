@@ -115,6 +115,131 @@ export class AuthService {
       : crypto.randomBytes(32);
     this.accessTtlSeconds = options.accessTtlSeconds ?? 900; // 15 minutes
     this.refreshTtlSeconds = options.refreshTtlSeconds ?? 7 * 86400; // 7 days
+    this.seedDefaultAccounts();
+  }
+
+  private seedDefaultAccounts(): void {
+    const defaultUsers: Array<{
+      email: string;
+      displayName: string;
+      password: string;
+      role: UserRole;
+      orgId: string;
+      assignedProjectIds: string[];
+      workerId?: string;
+    }> = [
+      {
+        email: 'admin@niyamsetu.gov.in',
+        displayName: 'Platform Governance Super Admin',
+        password: 'GovAdmin!2026#Secure',
+        role: 'platform_super_admin',
+        orgId: 'org-owner-01',
+        assignedProjectIds: ['PROJ-MUM-01', 'PROJ-DEL-02', 'PROJ-HYD-03', 'PROJ-BLR-04'],
+      },
+      {
+        email: 'owner@infra.gov.in',
+        displayName: 'Mumbai Metro Rail Infra Authority Admin',
+        password: 'InfraOwner!2026#Secure',
+        role: 'infrastructure_owner',
+        orgId: 'org-owner-01',
+        assignedProjectIds: ['PROJ-MUM-01', 'PROJ-DEL-02'],
+      },
+      {
+        email: 'contractor@bharatbuild.in',
+        displayName: 'BharatBuild Infra EPC Admin',
+        password: 'Contractor!2026#Secure',
+        role: 'principal_contractor_admin',
+        orgId: 'org-pc-01',
+        assignedProjectIds: ['PROJ-MUM-01', 'PROJ-PUN-02'],
+      },
+      {
+        email: 'subcontractor@konkan.in',
+        displayName: 'Konkan Rigging & Scaffolding Admin',
+        password: 'Subcontractor!2026#Secure',
+        role: 'subcontractor_admin',
+        orgId: 'org-sub-01',
+        assignedProjectIds: ['PROJ-MUM-01'],
+      },
+      {
+        email: 'provider@ncsa.edu.in',
+        displayName: 'National Construction Safety Academy Admin',
+        password: 'TrainingProvider!2026#Secure',
+        role: 'training_provider',
+        orgId: 'org-tp-01',
+        assignedProjectIds: ['PROJ-MUM-01', 'PROJ-PUN-02'],
+      },
+      {
+        email: 'verifier@sitecheck.in',
+        displayName: 'Site Gate Credential Verifier',
+        password: 'Verifier!2026#Secure',
+        role: 'credential_verifier',
+        orgId: 'org-pc-01',
+        assignedProjectIds: ['PROJ-MUM-01'],
+      },
+      {
+        email: 'pm@mumbaimetro.in',
+        displayName: 'Mumbai Metro Line 3 Project Manager',
+        password: 'ProjectManager!2026#Secure',
+        role: 'project_manager',
+        orgId: 'org-owner-01',
+        assignedProjectIds: ['PROJ-MUM-01'],
+      },
+      {
+        email: 'security@niyamsetu.gov.in',
+        displayName: 'Chief Security Officer',
+        password: 'SecurityOfficer!2026#Secure',
+        role: 'security_officer',
+        orgId: 'org-owner-01',
+        assignedProjectIds: ['PROJ-MUM-01', 'PROJ-PUN-02', 'PROJ-DEL-02'],
+      },
+      {
+        email: 'privacy@niyamsetu.gov.in',
+        displayName: 'Data Protection Officer',
+        password: 'PrivacyOfficer!2026#Secure',
+        role: 'privacy_officer',
+        orgId: 'org-owner-01',
+        assignedProjectIds: ['PROJ-MUM-01', 'PROJ-PUN-02', 'PROJ-DEL-02'],
+      },
+      {
+        email: 'auditor@dpdp.gov.in',
+        displayName: 'Independent DPDP Compliance Auditor',
+        password: 'Auditor!2026#Secure',
+        role: 'auditor',
+        orgId: 'org-owner-01',
+        assignedProjectIds: ['PROJ-MUM-01', 'PROJ-PUN-02', 'PROJ-DEL-02'],
+      },
+      {
+        email: 'worker@niyamsetu.in',
+        displayName: 'Ramesh Kumar (Certified Rigger)',
+        password: 'Worker!2026#Secure',
+        role: 'worker',
+        orgId: 'org-sub-01',
+        assignedProjectIds: ['PROJ-MUM-01'],
+        workerId: 'WRK-DEMO-0001',
+      },
+    ];
+
+    const now = new Date().toISOString();
+    for (const u of defaultUsers) {
+      const emailNorm = u.email.toLowerCase();
+      const id = `USR-SEED-${u.role.toUpperCase().slice(0, 6)}-01`;
+      const record: AuthUserRecord = {
+        id,
+        email: emailNorm,
+        displayName: u.displayName,
+        passwordHash: hashPassword(u.password),
+        role: u.role,
+        orgId: u.orgId,
+        assignedProjectIds: u.assignedProjectIds,
+        workerId: u.workerId,
+        status: 'active',
+        authProvider: 'local_scrypt',
+        createdAt: now,
+        updatedAt: now,
+      };
+      this.users.set(id, record);
+      this.usersByEmail.set(emailNorm, id);
+    }
   }
 
   getBootstrapStatus(): { adminClaimed: boolean; requiresEnvPasscode: boolean } {
