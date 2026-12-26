@@ -236,30 +236,27 @@ export const OrganizationPortal: React.FC<OrganizationPortalProps> = ({
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      {/* Left Sidebar Navigation */}
-      <aside className="lg:col-span-3 glass-panel rounded-2xl p-3 space-y-1 border border-slate-800">
-        <div className="px-3 py-2 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-400">
-          Organization Governance
-        </div>
+    <div className="space-y-6 w-full">
+      {/* Horizontal Sub-Navigation Tabs */}
+      <div className="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
         {navItems.map((item) => (
           <button
             key={item.id}
             type="button"
             onClick={() => setSection(item.id)}
-            className={`w-full text-left px-3 py-2 text-xs font-semibold rounded-xl transition-all ${
+            className={`px-3.5 py-2 text-xs font-semibold rounded-xl transition-all whitespace-nowrap ${
               section === item.id
-                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shadow-md'
+                : 'bg-slate-900/60 border border-slate-800 text-slate-400 hover:text-slate-200'
             }`}
           >
             {item.label}
           </button>
         ))}
-      </aside>
+      </div>
 
       {/* Main Content Area */}
-      <div className="lg:col-span-9 space-y-6">
+      <div className="space-y-6">
         {feedback && (
           <div
             className={`p-3.5 rounded-xl border text-xs ${
