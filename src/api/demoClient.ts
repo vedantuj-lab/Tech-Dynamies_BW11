@@ -94,6 +94,18 @@ export function bindInMemoryAuthHandlers(
   refreshAccessTokenInMemory = refreshHandler;
 }
 
+async function safeParseResponse(res: Response): Promise<any> {
+  const rawText = await res.text();
+  if (!rawText || !rawText.trim()) {
+    return {};
+  }
+  try {
+    return JSON.parse(rawText);
+  } catch {
+    return { error: `Server returned non-JSON response (HTTP ${res.status}): ${rawText.slice(0, 100)}` };
+  }
+}
+
 async function apiRequest<T>(
   url: string,
   init: RequestInit = {},
@@ -108,14 +120,14 @@ async function apiRequest<T>(
   }
 
   let res = await fetch(url, { ...init, headers });
-  let data = await res.json();
+  let data = await safeParseResponse(res);
 
   if (res.status === 401 && data?.code === 'TOKEN_EXPIRED' && retryOnExpired) {
     const freshToken = await refreshAccessTokenInMemory();
     if (freshToken) {
       headers.set('Authorization', `Bearer ${freshToken}`);
       res = await fetch(url, { ...init, headers });
-      data = await res.json();
+      data = await safeParseResponse(res);
     }
   }
 

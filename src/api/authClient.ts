@@ -70,10 +70,29 @@ async function authFetch<T>(url: string, init: RequestInit = {}, accessToken?: s
   if (accessToken) {
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
+
   const res = await fetch(url, { ...init, headers });
-  const data = await res.json();
+  const rawText = await res.text();
+
+  if (!rawText || !rawText.trim()) {
+    if (!res.ok) {
+      throw new Error(`Authentication endpoint returned HTTP ${res.status} with empty response body.`);
+    }
+    return {} as T;
+  }
+
+  let data: any;
+  try {
+    data = JSON.parse(rawText);
+  } catch {
+    if (!res.ok) {
+      throw new Error(`Authentication request failed (HTTP ${res.status}): ${rawText.slice(0, 100)}`);
+    }
+    throw new Error(`Authentication service returned invalid non-JSON response (HTTP ${res.status}).`);
+  }
+
   if (!res.ok) {
-    const err = new Error(data?.error || `Auth request failed (${res.status})`) as Error & {
+    const err = new Error(data?.error || `Auth request failed with status ${res.status}`) as Error & {
       status?: number;
       code?: string;
       details?: unknown;
@@ -83,6 +102,7 @@ async function authFetch<T>(url: string, init: RequestInit = {}, accessToken?: s
     err.details = data?.details;
     throw err;
   }
+
   return data as T;
 }
 
