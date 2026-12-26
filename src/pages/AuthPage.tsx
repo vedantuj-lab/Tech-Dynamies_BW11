@@ -3,15 +3,16 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
+  Award,
+  Building2,
   CheckCircle2,
   Eye,
   EyeOff,
+  Fingerprint,
   KeyRound,
   Lock,
   ShieldCheck,
-  UserCheck,
   UserPlus,
-  Users,
   Zap,
 } from 'lucide-react';
 import { authClient, type BootstrapStatusResponse } from '../api/authClient.ts';
@@ -29,25 +30,78 @@ function evaluatePasswordChecklist(pw: string) {
   ];
 }
 
-const PRESEEDED_ACTORS: Array<{
+interface DemoPersona {
+  id: string;
+  title: string;
   role: UserRole;
-  label: string;
   email: string;
   pass: string;
+  description: string;
   badge: string;
-  color: string;
-}> = [
-  { role: 'platform_super_admin', label: 'Super Admin', email: 'admin@niyamsetu.gov.in', pass: 'GovAdmin!2026#Secure', badge: 'Platform Governance', color: 'border-amber-500 text-amber-400 bg-amber-950/30' },
-  { role: 'infrastructure_owner', label: 'Infra Owner', email: 'owner@infra.gov.in', pass: 'InfraOwner!2026#Secure', badge: 'Mumbai Metro Authority', color: 'border-emerald-500 text-emerald-400 bg-emerald-950/30' },
-  { role: 'principal_contractor_admin', label: 'Principal Contractor', email: 'contractor@bharatbuild.in', pass: 'Contractor!2026#Secure', badge: 'BharatBuild EPC', color: 'border-blue-500 text-blue-400 bg-blue-950/30' },
-  { role: 'subcontractor_admin', label: 'Subcontractor', email: 'subcontractor@konkan.in', pass: 'Subcontractor!2026#Secure', badge: 'Konkan Rigging', color: 'border-sky-500 text-sky-400 bg-sky-950/30' },
-  { role: 'training_provider', label: 'Training Provider', email: 'provider@ncsa.edu.in', pass: 'TrainingProvider!2026#Secure', badge: 'National Safety Academy', color: 'border-purple-500 text-purple-400 bg-purple-950/30' },
-  { role: 'credential_verifier', label: 'Site Verifier', email: 'verifier@sitecheck.in', pass: 'Verifier!2026#Secure', badge: 'Gate Compliance', color: 'border-teal-500 text-teal-400 bg-teal-950/30' },
-  { role: 'project_manager', label: 'Project Manager', email: 'pm@mumbaimetro.in', pass: 'ProjectManager!2026#Secure', badge: 'Line 3 Operations', color: 'border-indigo-500 text-indigo-400 bg-indigo-950/30' },
-  { role: 'security_officer', label: 'Security Officer', email: 'security@niyamsetu.gov.in', pass: 'SecurityOfficer!2026#Secure', badge: 'Behavioral Intel', color: 'border-cyan-500 text-cyan-400 bg-cyan-950/30' },
-  { role: 'privacy_officer', label: 'Privacy Officer', email: 'privacy@niyamsetu.gov.in', pass: 'PrivacyOfficer!2026#Secure', badge: 'DPDP Officer', color: 'border-rose-500 text-rose-400 bg-rose-950/30' },
-  { role: 'auditor', label: 'Compliance Auditor', email: 'auditor@dpdp.gov.in', pass: 'Auditor!2026#Secure', badge: 'Independent Review', color: 'border-yellow-500 text-yellow-400 bg-yellow-950/30' },
-  { role: 'worker', label: 'Workforce Member', email: 'worker@niyamsetu.in', pass: 'Worker!2026#Secure', badge: 'Certified Rigger', color: 'border-emerald-400 text-emerald-300 bg-emerald-950/20' },
+  icon: React.ElementType;
+  gradient: string;
+  border: string;
+  accentText: string;
+  capabilities: string[];
+}
+
+const FOUR_DEMO_PERSONAS: DemoPersona[] = [
+  {
+    id: 'persona-admin',
+    title: 'Platform Administrator',
+    role: 'platform_super_admin',
+    email: 'admin@niyamsetu.gov.in',
+    pass: 'GovAdmin!2026#Secure',
+    badge: 'Super Admin · Security · Privacy · Auditor',
+    description: 'Demonstrates overall governance, behavioral security intelligence, DPDP readiness, and cryptographic evidence audit.',
+    icon: ShieldCheck,
+    gradient: 'from-purple-950/80 via-slate-900 to-slate-950',
+    border: 'border-purple-500/30 hover:border-purple-500/60',
+    accentText: 'text-purple-400',
+    capabilities: ['Platform Overview & Settings', 'Security Intelligence (Isolation Forest)', 'Regulatory Governance & Audit Logs'],
+  },
+  {
+    id: 'persona-org-manager',
+    title: 'Organization Manager',
+    role: 'principal_contractor_admin',
+    email: 'contractor@bharatbuild.in',
+    pass: 'Contractor!2026#Secure',
+    badge: 'Infra Owner · Contractor · PM · Verifier',
+    description: 'Demonstrates multi-tenant contractor site operations, worker assignments, gate credential verifications, and project authorizations.',
+    icon: Building2,
+    gradient: 'from-blue-950/80 via-slate-900 to-slate-950',
+    border: 'border-blue-500/30 hover:border-blue-500/60',
+    accentText: 'text-sky-400',
+    capabilities: ['Project & Workforce Management', 'Gate Verifications & Data Requests', 'Cross-Project Access Isolation'],
+  },
+  {
+    id: 'persona-training-provider',
+    title: 'Training Provider',
+    role: 'training_provider',
+    email: 'provider@ncsa.edu.in',
+    pass: 'TrainingProvider!2026#Secure',
+    badge: 'Accredited Institute & Issuer',
+    description: 'Demonstrates accredited training institute qualification templates, W3C VC issuance, Ed25519 key rotation, and status list revocation.',
+    icon: Award,
+    gradient: 'from-amber-950/80 via-slate-900 to-slate-950',
+    border: 'border-amber-500/30 hover:border-amber-500/60',
+    accentText: 'text-amber-400',
+    capabilities: ['W3C Credential Templates & Issuance', 'Bitstring Status List Revocations', 'Ed25519 Signing Keypair Rotation'],
+  },
+  {
+    id: 'persona-worker',
+    title: 'Workforce Member',
+    role: 'worker',
+    email: 'worker@niyamsetu.in',
+    pass: 'Worker!2026#Secure',
+    badge: 'Certified Workforce Member',
+    description: 'Demonstrates worker self-governance, selective disclosure credential wallet, pairwise project DIDs, and correction grievances.',
+    icon: Fingerprint,
+    gradient: 'from-emerald-950/80 via-slate-900 to-slate-950',
+    border: 'border-emerald-500/30 hover:border-emerald-500/60',
+    accentText: 'text-emerald-400',
+    capabilities: ['Salted Selective Disclosure Wallet', 'Pairwise Pseudonymous DIDs', 'Correction Requests & Privacy Controls'],
+  },
 ];
 
 const ORG_OPTIONS = [
@@ -64,12 +118,12 @@ export const AuthPage: React.FC = () => {
   const intendedFrom = (location.state as { from?: string } | null)?.from;
 
   const [bootstrap, setBootstrap] = useState<BootstrapStatusResponse | null>(null);
-  const [tab, setTab] = useState<'login' | 'register' | 'quick_actors' | 'bootstrap'>('quick_actors');
+  const [tab, setTab] = useState<'demo_personas' | 'login' | 'register' | 'bootstrap'>('demo_personas');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  // Login fields
+  // Direct login fields
   const [loginEmail, setLoginEmail] = useState('admin@niyamsetu.gov.in');
   const [loginPassword, setLoginPassword] = useState('GovAdmin!2026#Secure');
 
@@ -195,7 +249,7 @@ export const AuthPage: React.FC = () => {
       <div className="absolute -top-40 -left-40 w-96 h-96 bg-emerald-600/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
       <div className="absolute top-1/3 -right-40 w-96 h-96 bg-purple-600/20 rounded-full blur-3xl pointer-events-none animate-pulse" />
 
-      {/* Top Header Bar */}
+      {/* Header Bar */}
       <header className="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
         <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
@@ -215,7 +269,7 @@ export const AuthPage: React.FC = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
-          className="max-w-3xl w-full glass-panel rounded-2xl p-6 sm:p-10 border border-slate-700/60 shadow-2xl space-y-6"
+          className="max-w-4xl w-full glass-panel rounded-2xl p-6 sm:p-10 border border-slate-700/60 shadow-2xl space-y-6"
         >
           {/* Top Banner */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-6">
@@ -225,10 +279,10 @@ export const AuthPage: React.FC = () => {
                 Zero-Trust Authentication Gateway
               </div>
               <h1 className="font-display text-2xl font-bold text-white tracking-tight">
-                NIYAMSETU Enterprise Access Gateway
+                NIYAMSETU Demo & Access Gateway
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Role-Based Access Control (11 Roles) · scrypt Password Hashing · In-Memory Token Lifecycle
+                Select a simplified demo persona below or sign in directly with registered user credentials.
               </p>
             </div>
           </div>
@@ -254,15 +308,15 @@ export const AuthPage: React.FC = () => {
           <div className="flex flex-wrap gap-2 border-b border-slate-800 pb-2">
             <button
               type="button"
-              onClick={() => { setTab('quick_actors'); setErrorMsg(null); }}
+              onClick={() => { setTab('demo_personas'); setErrorMsg(null); }}
               className={`px-3.5 py-2 rounded-lg text-xs font-semibold transition-all flex items-center gap-2 ${
-                tab === 'quick_actors'
+                tab === 'demo_personas'
                   ? 'bg-amber-500/20 border border-amber-500/40 text-amber-300'
                   : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
               }`}
             >
               <Zap className="w-3.5 h-3.5 text-amber-400" />
-              1-Click Demo Roles
+              Demo Account Workspaces
             </button>
             <button
               type="button"
@@ -311,36 +365,63 @@ export const AuthPage: React.FC = () => {
             </div>
           )}
 
-          {/* TAB 1: QUICK 1-CLICK DEMO ACTORS */}
-          {tab === 'quick_actors' && (
+          {/* TAB 1: FOUR DEMO PERSONAS */}
+          {tab === 'demo_personas' && (
             <div className="space-y-4">
               <p className="text-xs text-slate-300">
-                Select any of the 11 pre-seeded ecosystem role actors below to sign in instantly with pre-verified RBAC/ABAC permissions:
+                Select one of the four main demonstration account personas below to immediately enter the corresponding workspace with backend JWT authentication:
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {PRESEEDED_ACTORS.map((actor) => (
-                  <button
-                    key={actor.role}
-                    type="button"
-                    disabled={busy}
-                    onClick={() => {
-                      setLoginEmail(actor.email);
-                      setLoginPassword(actor.pass);
-                      handleLogin(undefined, actor.email, actor.pass);
-                    }}
-                    className={`p-3.5 rounded-xl border text-left transition-all hover:scale-[1.02] flex flex-col justify-between gap-2.5 ${actor.color} hover:border-white/40`}
-                  >
-                    <div>
-                      <div className="text-xs font-bold text-white">{actor.label}</div>
-                      <div className="text-[11px] opacity-80 mt-0.5 truncate">{actor.email}</div>
-                    </div>
-                    <div className="flex items-center justify-between text-[10px] pt-2 border-t border-white/10">
-                      <span className="font-mono">{actor.badge}</span>
-                      <span className="font-semibold underline">Sign In →</span>
-                    </div>
-                  </button>
-                ))}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {FOUR_DEMO_PERSONAS.map((persona) => {
+                  const Icon = persona.icon;
+                  return (
+                    <motion.div
+                      key={persona.id}
+                      whileHover={{ scale: 1.01 }}
+                      className={`glass-card rounded-2xl p-5 border bg-gradient-to-br ${persona.gradient} ${persona.border} space-y-4 flex flex-col justify-between`}
+                    >
+                      <div className="space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2.5">
+                            <div className="p-2 rounded-xl bg-slate-900/80 border border-slate-700">
+                              <Icon className={`w-5 h-5 ${persona.accentText}`} />
+                            </div>
+                            <div>
+                              <h3 className="font-display text-base font-bold text-white">{persona.title}</h3>
+                              <p className="text-[10px] font-mono text-slate-400">{persona.badge}</p>
+                            </div>
+                          </div>
+                        </div>
+
+                        <p className="text-xs text-slate-300 leading-relaxed">
+                          {persona.description}
+                        </p>
+
+                        <div className="space-y-1.5 pt-1">
+                          {persona.capabilities.map((cap) => (
+                            <div key={cap} className="flex items-center gap-2 text-[11px] text-slate-300">
+                              <CheckCircle2 className={`w-3.5 h-3.5 ${persona.accentText} shrink-0`} />
+                              <span>{cap}</span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => handleLogin(undefined, persona.email, persona.pass)}
+                        className={`w-full py-3 px-4 font-bold rounded-xl text-xs transition-all shadow-lg flex items-center justify-center gap-2 ${
+                          busy ? 'opacity-50 cursor-wait' : 'hover:brightness-110'
+                        } bg-slate-800 text-white border border-slate-700 hover:border-slate-500`}
+                      >
+                        <span>Enter Demo Workspace</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </motion.div>
+                  );
+                })}
               </div>
             </div>
           )}
@@ -447,7 +528,7 @@ export const AuthPage: React.FC = () => {
                   <select
                     value={regOrgId}
                     onChange={(e) => setRegOrgId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="w-full px-3 py-2 bg-slate-900 border border-slate-700 rounded-xl text-white focus:outline-none focus:border-emerald-500"
                   >
                     {ORG_OPTIONS.map((o) => (
                       <option key={o.id} value={o.id}>{o.label}</option>
