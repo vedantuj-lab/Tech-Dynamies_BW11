@@ -145,14 +145,19 @@ export const AuthPage: React.FC = () => {
   }, []);
 
   const routeAfterAuth = (role: UserRole) => {
-    if (intendedFrom && intendedFrom.startsWith('/portal')) {
+    if (intendedFrom && (intendedFrom.startsWith('/admin') || intendedFrom.startsWith('/organization') || intendedFrom.startsWith('/provider') || intendedFrom.startsWith('/worker') || intendedFrom.startsWith('/portal'))) {
       navigate(intendedFrom, { replace: true });
       return;
     }
-    if (role === 'worker') navigate('/portal/worker', { replace: true });
-    else if (role === 'training_provider') navigate('/portal/training-provider', { replace: true });
-    else if (role === 'auditor') navigate('/portal/auditor', { replace: true });
-    else navigate('/portal/organization', { replace: true });
+    if (role === 'platform_super_admin' || role === 'security_officer' || role === 'privacy_officer' || role === 'auditor') {
+      navigate('/admin/dashboard', { replace: true });
+    } else if (role === 'training_provider') {
+      navigate('/provider/dashboard', { replace: true });
+    } else if (role === 'worker') {
+      navigate('/worker/dashboard', { replace: true });
+    } else {
+      navigate('/organization/dashboard', { replace: true });
+    }
   };
 
   const handleDemoLogin = async (personaId: DemoPersonaId) => {

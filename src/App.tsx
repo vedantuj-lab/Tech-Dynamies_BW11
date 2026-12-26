@@ -9,12 +9,16 @@ import { ProtectedRoute } from './auth/ProtectedRoute.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { PublicSite } from './components/PublicSite.tsx';
 import { AccessControlPage } from './pages/AccessControlPage.tsx';
+import { AdminDashboardPage } from './pages/AdminDashboardPage.tsx';
 import { ApiDocsPage } from './pages/ApiDocsPage.tsx';
 import { AuditorPage } from './pages/AuditorPage.tsx';
 import { AuthPage } from './pages/AuthPage.tsx';
+import { OrganizationDashboardPage } from './pages/OrganizationDashboardPage.tsx';
 import { OrganizationPage } from './pages/OrganizationPage.tsx';
 import { PortalLayout } from './pages/PortalLayout.tsx';
+import { ProviderDashboardPage } from './pages/ProviderDashboardPage.tsx';
 import { TrainingProviderPage } from './pages/TrainingProviderPage.tsx';
+import { WorkerDashboardPage } from './pages/WorkerDashboardPage.tsx';
 import { WorkerPage } from './pages/WorkerPage.tsx';
 import { auth, logOut, signInWithGoogle, testConnection } from './lib/firebase.ts';
 import {
@@ -60,7 +64,6 @@ function NiyamsetuRouterShell() {
           ]);
           setProdOrgs(orgs);
           setProdGrievances(grvs);
-          // Exchange Firebase ID token for verified NIYAMSETU RBAC/ABAC session if not signed in
           if (!isAuthenticated) {
             const idToken = await u.getIdToken();
             const sessionRes = await authClient.firebaseExchange(idToken);
@@ -91,10 +94,10 @@ function NiyamsetuRouterShell() {
 
   const handleEnterPortal = (portal: 'organization' | 'worker' | 'training_provider' | 'auditor') => {
     const routeMap = {
-      organization: '/portal/organization',
-      worker: '/portal/worker',
-      training_provider: '/portal/training-provider',
-      auditor: '/portal/auditor',
+      organization: '/organization/dashboard',
+      worker: '/worker/dashboard',
+      training_provider: '/provider/dashboard',
+      auditor: '/admin/dashboard',
     };
     if (!isAuthenticated) {
       navigate('/auth', { state: { from: routeMap[portal] } });
@@ -110,7 +113,7 @@ function NiyamsetuRouterShell() {
     state: string;
   }) => {
     if (!isAuthenticated) {
-      navigate('/auth', { state: { from: '/portal/organization' } });
+      navigate('/auth', { state: { from: '/organization/dashboard' } });
       throw new Error('Please sign in or register an account before submitting organization onboarding.');
     }
     await demoApi.registerOrg(payload, actorContext);
@@ -162,12 +165,12 @@ function NiyamsetuRouterShell() {
       onResetSandbox={() => demoApi.resetSandbox().then(() => overviewQuery.refetch())}
     >
       {!skipOverviewGate && overviewQuery.isLoading && (
-        <div className="bg-white border border-[#DED9CE] rounded-lg p-12 text-center text-xs text-[#5C635D]">
+        <div className="glass-panel border border-slate-800 rounded-2xl p-12 text-center text-xs text-slate-400">
           Loading NIYAMSETU cryptographic & governance state...
         </div>
       )}
       {!skipOverviewGate && overviewQuery.isError && (
-        <div className="bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-6 text-xs text-[#991B1B]">
+        <div className="bg-rose-950/60 border border-rose-500/40 rounded-2xl p-6 text-xs text-rose-200">
           Failed to load backend governance API: {(overviewQuery.error as Error).message}
         </div>
       )}
@@ -187,8 +190,8 @@ function NiyamsetuRouterShell() {
             onEnterDemoPortal={handleEnterPortal}
             onEnterProductionWorkspace={() =>
               isAuthenticated
-                ? navigate('/portal/organization')
-                : navigate('/auth', { state: { from: '/portal/organization' } })
+                ? navigate('/organization/dashboard')
+                : navigate('/auth', { state: { from: '/organization/dashboard' } })
             }
             onRegisterOrgDemo={handleRegisterOrgDemo}
             onRegisterOrgProd={handleRegisterOrgProd}
@@ -196,6 +199,77 @@ function NiyamsetuRouterShell() {
         }
       />
       <Route path="/auth" element={<AuthPage />} />
+
+      {/* 4 Dedicated Persona Dashboard Routes */}
+      <Route
+        path="/admin/dashboard"
+        element={
+          <ProtectedRoute>
+            {wrapWithPortal(
+              overviewQuery.data ? (
+                <AdminDashboardPage
+                  data={overviewQuery.data}
+                  actor={actorContext}
+                  onRefresh={() => overviewQuery.refetch()}
+                />
+              ) : null
+            )}
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/organization/dashboard"
+        element={
+          <ProtectedRoute requiredPortal="organization">
+            {wrapWithPortal(
+              overviewQuery.data ? (
+                <OrganizationDashboardPage
+                  data={overviewQuery.data}
+                  actor={actorContext}
+                  onRefresh={() => overviewQuery.refetch()}
+                />
+              ) : null
+            )}
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/provider/dashboard"
+        element={
+          <ProtectedRoute requiredPortal="training_provider">
+            {wrapWithPortal(
+              overviewQuery.data ? (
+                <ProviderDashboardPage
+                  data={overviewQuery.data}
+                  actor={actorContext}
+                  onRefresh={() => overviewQuery.refetch()}
+                />
+              ) : null
+            )}
+          </ProtectedRoute>
+        }
+      />
+
+      <Route
+        path="/worker/dashboard"
+        element={
+          <ProtectedRoute requiredPortal="worker">
+            {wrapWithPortal(
+              overviewQuery.data ? (
+                <WorkerDashboardPage
+                  data={overviewQuery.data}
+                  actor={actorContext}
+                  onRefresh={() => overviewQuery.refetch()}
+                />
+              ) : null
+            )}
+          </ProtectedRoute>
+        }
+      />
+
+      {/* Backward Compatibility Aliased Portal Routes */}
       <Route
         path="/portal/organization"
         element={
