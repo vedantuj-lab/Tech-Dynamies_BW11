@@ -365,4 +365,26 @@ describe('NIYAMSETU Authentication, Session Lifecycle & 11-Role RBAC/ABAC Suite'
     });
     expect(roleEsc.status).toBe(403);
   });
+
+  it('supports 1-click demo persona authentication for all 4 demo accounts', async () => {
+    for (const persona of ['platform_admin', 'organization_manager', 'training_provider', 'worker'] as const) {
+      const demoRes = await jsonReq(baseUrl, '/api/auth/demo-login', {
+        method: 'POST',
+        body: { persona },
+      });
+      expect(demoRes.status).toBe(200);
+      expect(demoRes.data.accessToken).toBeDefined();
+      expect(demoRes.data.user.role).toBeDefined();
+
+      const me = await jsonReq(baseUrl, '/api/auth/me', { token: demoRes.data.accessToken });
+      expect(me.status).toBe(200);
+      expect(me.data.user.email).toBeDefined();
+    }
+
+    const invalid = await jsonReq(baseUrl, '/api/auth/demo-login', {
+      method: 'POST',
+      body: { persona: 'invalid_persona' },
+    });
+    expect(invalid.status).toBe(400);
+  });
 });

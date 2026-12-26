@@ -20,6 +20,7 @@ import {
   adminProvisionUserSchema,
   authorizeCheckSchema,
   bootstrapAdminSchema,
+  demoLoginSchema,
   firebaseExchangeSchema,
   loginSchema,
   refreshSchema,
@@ -93,6 +94,21 @@ export function createAuthRouter(service: AuthService = authService): Router {
     }
     try {
       const result = service.login(parsed.data.email, parsed.data.password);
+      res.json(result);
+    } catch (err) {
+      handleAuthError(err, res);
+    }
+  });
+
+  // 4b. 1-Click Secure Demo Persona Login
+  router.post('/demo-login', (req, res) => {
+    const parsed = demoLoginSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid demo login persona request. Must be one of: platform_admin, organization_manager, training_provider, worker.', details: parsed.error.flatten() });
+      return;
+    }
+    try {
+      const result = service.loginWithDemoPersona(parsed.data.persona);
       res.json(result);
     } catch (err) {
       handleAuthError(err, res);

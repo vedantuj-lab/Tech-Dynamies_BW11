@@ -30,14 +30,14 @@ function evaluatePasswordChecklist(pw: string) {
   ];
 }
 
+type DemoPersonaId = 'platform_admin' | 'organization_manager' | 'training_provider' | 'worker';
+
 interface DemoPersona {
-  id: string;
+  id: DemoPersonaId;
   title: string;
   role: UserRole;
-  email: string;
-  pass: string;
-  description: string;
   badge: string;
+  description: string;
   icon: React.ElementType;
   gradient: string;
   border: string;
@@ -47,11 +47,9 @@ interface DemoPersona {
 
 const FOUR_DEMO_PERSONAS: DemoPersona[] = [
   {
-    id: 'persona-admin',
+    id: 'platform_admin',
     title: 'Platform Administrator',
     role: 'platform_super_admin',
-    email: 'admin@niyamsetu.gov.in',
-    pass: 'GovAdmin!2026#Secure',
     badge: 'Super Admin · Security · Privacy · Auditor',
     description: 'Demonstrates overall governance, behavioral security intelligence, DPDP readiness, and cryptographic evidence audit.',
     icon: ShieldCheck,
@@ -61,11 +59,9 @@ const FOUR_DEMO_PERSONAS: DemoPersona[] = [
     capabilities: ['Platform Overview & Settings', 'Security Intelligence (Isolation Forest)', 'Regulatory Governance & Audit Logs'],
   },
   {
-    id: 'persona-org-manager',
+    id: 'organization_manager',
     title: 'Organization Manager',
     role: 'principal_contractor_admin',
-    email: 'contractor@bharatbuild.in',
-    pass: 'Contractor!2026#Secure',
     badge: 'Infra Owner · Contractor · PM · Verifier',
     description: 'Demonstrates multi-tenant contractor site operations, worker assignments, gate credential verifications, and project authorizations.',
     icon: Building2,
@@ -75,11 +71,9 @@ const FOUR_DEMO_PERSONAS: DemoPersona[] = [
     capabilities: ['Project & Workforce Management', 'Gate Verifications & Data Requests', 'Cross-Project Access Isolation'],
   },
   {
-    id: 'persona-training-provider',
+    id: 'training_provider',
     title: 'Training Provider',
     role: 'training_provider',
-    email: 'provider@ncsa.edu.in',
-    pass: 'TrainingProvider!2026#Secure',
     badge: 'Accredited Institute & Issuer',
     description: 'Demonstrates accredited training institute qualification templates, W3C VC issuance, Ed25519 key rotation, and status list revocation.',
     icon: Award,
@@ -89,11 +83,9 @@ const FOUR_DEMO_PERSONAS: DemoPersona[] = [
     capabilities: ['W3C Credential Templates & Issuance', 'Bitstring Status List Revocations', 'Ed25519 Signing Keypair Rotation'],
   },
   {
-    id: 'persona-worker',
+    id: 'worker',
     title: 'Workforce Member',
     role: 'worker',
-    email: 'worker@niyamsetu.in',
-    pass: 'Worker!2026#Secure',
     badge: 'Certified Workforce Member',
     description: 'Demonstrates worker self-governance, selective disclosure credential wallet, pairwise project DIDs, and correction grievances.',
     icon: Fingerprint,
@@ -163,14 +155,26 @@ export const AuthPage: React.FC = () => {
     else navigate('/portal/organization', { replace: true });
   };
 
-  const handleLogin = async (e?: React.FormEvent, customEmail?: string, customPass?: string) => {
-    if (e) e.preventDefault();
+  const handleDemoLogin = async (personaId: DemoPersonaId) => {
     setErrorMsg(null);
     setBusy(true);
-    const emailToUse = customEmail || loginEmail;
-    const passToUse = customPass || loginPassword;
     try {
-      const res = await authClient.login({ email: emailToUse, password: passToUse });
+      const res = await authClient.demoLogin(personaId);
+      await applySessionResponse(res);
+      routeAfterAuth(res.user.role);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : '1-Click demo authentication failed.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setBusy(true);
+    try {
+      const res = await authClient.login({ email: loginEmail, password: loginPassword });
       await applySessionResponse(res);
       routeAfterAuth(res.user.role);
     } catch (err) {
@@ -253,7 +257,7 @@ export const AuthPage: React.FC = () => {
       <header className="sticky top-0 z-30 bg-slate-900/80 backdrop-blur-md border-b border-slate-800">
         <div className="max-w-[1280px] mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="font-display text-xl font-bold tracking-tight text-white flex items-center gap-2">
-            <span className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-black text-sm">N</span>
+            <span className="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center font-black text-sm text-slate-950">N</span>
             NIYAMSETU
           </Link>
           <Link to="/" className="text-xs text-slate-300 hover:text-white transition-colors flex items-center gap-1.5 font-medium">
@@ -279,10 +283,10 @@ export const AuthPage: React.FC = () => {
                 Zero-Trust Authentication Gateway
               </div>
               <h1 className="font-display text-2xl font-bold text-white tracking-tight">
-                NIYAMSETU Demo & Access Gateway
+                NIYAMSETU 1-Click Demo & Access Gateway
               </h1>
               <p className="text-xs text-slate-400 mt-1">
-                Select a simplified demo persona below or sign in directly with registered user credentials.
+                Select one of four demonstration personas for instant 1-click workspace entry with backend JWT authentication.
               </p>
             </div>
           </div>
@@ -296,7 +300,7 @@ export const AuthPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => routeAfterAuth(user.role)}
-                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg text-xs transition-colors flex items-center gap-1.5"
+                className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-lg text-xs transition-colors flex items-center gap-1.5"
               >
                 <span>Continue to Workspace</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -316,7 +320,7 @@ export const AuthPage: React.FC = () => {
               }`}
             >
               <Zap className="w-3.5 h-3.5 text-amber-400" />
-              Demo Account Workspaces
+              1-Click Demo Accounts
             </button>
             <button
               type="button"
@@ -369,7 +373,7 @@ export const AuthPage: React.FC = () => {
           {tab === 'demo_personas' && (
             <div className="space-y-4">
               <p className="text-xs text-slate-300">
-                Select one of the four main demonstration account personas below to immediately enter the corresponding workspace with backend JWT authentication:
+                Click any of the four main demonstration personas below to sign in instantly with valid backend JWT session authentication:
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -411,7 +415,7 @@ export const AuthPage: React.FC = () => {
                       <button
                         type="button"
                         disabled={busy}
-                        onClick={() => handleLogin(undefined, persona.email, persona.pass)}
+                        onClick={() => handleDemoLogin(persona.id)}
                         className={`w-full py-3 px-4 font-bold rounded-xl text-xs transition-all shadow-lg flex items-center justify-center gap-2 ${
                           busy ? 'opacity-50 cursor-wait' : 'hover:brightness-110'
                         } bg-slate-800 text-white border border-slate-700 hover:border-slate-500`}
@@ -465,7 +469,7 @@ export const AuthPage: React.FC = () => {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
+                  className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-2 shadow-lg disabled:opacity-50"
                 >
                   <Lock className="w-4 h-4" />
                   {busy ? 'Authenticating & Rotating Tokens...' : 'Sign In'}

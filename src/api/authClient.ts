@@ -115,6 +115,11 @@ export const authClient = {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+  demoLogin: (persona: 'platform_admin' | 'organization_manager' | 'training_provider' | 'worker') =>
+    authFetch<AuthSessionResponse>('/api/auth/demo-login', {
+      method: 'POST',
+      body: JSON.stringify({ persona }),
+    }),
   refresh: (refreshToken: string) =>
     authFetch<AuthSessionResponse>('/api/auth/refresh', {
       method: 'POST',

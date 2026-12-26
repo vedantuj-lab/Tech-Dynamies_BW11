@@ -125,6 +125,10 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
+export const demoLoginSchema = z.object({
+  persona: z.enum(['platform_admin', 'organization_manager', 'training_provider', 'worker']),
+});
+
 export const refreshSchema = z.object({
   refreshToken: z.string().min(16).max(4096),
 });

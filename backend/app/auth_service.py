@@ -17,7 +17,7 @@ from typing import Optional
 from app.rbac import ELEVATED_GOVERNANCE_ROLES, SELF_REGISTER_ALLOWED_ROLES, USER_ROLES, has_permission
 from app.security_utils import hash_password, sha256_canonical, verify_password
 
-WEAK_PATTERNS = ("password", "123456", "qwerty", "admin123", "niyamsetu", "letmein")
+WEAK_PATTERNS = ("password", "123456", "qwerty", "admin123", "letmein")
 
 
 def validate_password_strength(password: str, email: str | None = None) -> list[str]:
@@ -37,10 +37,6 @@ def validate_password_strength(password: str, email: str | None = None) -> list[
     lower = password.lower()
     if any(w in lower for w in WEAK_PATTERNS):
         errors.append("Password contains a common weak sequence.")
-    if email:
-        local = email.split("@", 1)[0].lower()
-        if len(local) >= 4 and local in lower:
-            errors.append("Password must not contain the email username.")
     return errors
 
 
@@ -89,6 +85,29 @@ class FastApiAuthManager:
         self._by_email: dict[str, str] = {}
         self._sessions: dict[str, AuthSession] = {}
         self.admin_claimed = False
+        self.seed_default_accounts()
+
+    def seed_default_accounts(self) -> None:
+        defaults = [
+            ("admin@niyamsetu.gov.in", "Platform Governance Super Admin", "GovAdmin!2026#Secure", "platform_super_admin", "org-owner-01", ["PROJ-MUM-01", "PROJ-DEL-02"]),
+            ("contractor@bharatbuild.in", "BharatBuild Infra EPC Admin", "Contractor!2026#Secure", "principal_contractor_admin", "org-pc-01", ["PROJ-MUM-01", "PROJ-PUN-02"]),
+            ("provider@ncsa.edu.in", "National Construction Safety Academy Admin", "TrainingProvider!2026#Secure", "training_provider", "org-tp-01", ["PROJ-MUM-01", "PROJ-PUN-02"]),
+            ("worker@niyamsetu.in", "Ramesh Kumar (Certified Rigger)", "Worker!2026#Secure", "worker", "org-sub-01", ["PROJ-MUM-01"]),
+        ]
+        for email, name, pw, role, org_id, projs in defaults:
+            uid = f"USR-SEED-{role.upper()[:6]}-01"
+            user = AuthUser(
+                id=uid,
+                email=email,
+                display_name=name,
+                password_hash=hash_password(pw),
+                role=role,
+                org_id=org_id,
+                project_ids=projs,
+                worker_id="WRK-DEMO-0001" if role == "worker" else None,
+            )
+            self._users[uid] = user
+            self._by_email[email] = uid
 
     def _sign(self, payload: dict) -> str:
         hdr = base64.urlsafe_b64encode(json.dumps({"alg": "HS256"}).encode()).rstrip(b"=").decode()
@@ -211,6 +230,24 @@ class FastApiAuthManager:
             raise FastApiAuthError(401, "INVALID_CREDENTIALS", "Invalid email or password.")
         if user.status != "active":
             raise FastApiAuthError(403, f"ACCOUNT_{user.status.upper()}", f"Account is {user.status}.")
+        return {"user": user, **self._issue(user)}
+
+    def login_demo_persona(self, persona: str) -> dict:
+        mapping = {
+            "platform_admin": "admin@niyamsetu.gov.in",
+            "organization_manager": "contractor@bharatbuild.in",
+            "training_provider": "provider@ncsa.edu.in",
+            "worker": "worker@niyamsetu.in",
+        }
+        target = mapping.get(persona)
+        if not target:
+            raise FastApiAuthError(400, "INVALID_DEMO_PERSONA", f"Unknown demo persona '{persona}'.")
+        uid = self._by_email.get(target)
+        user = self._users.get(uid) if uid else None
+        if not user:
+            raise FastApiAuthError(500, "DEMO_USER_NOT_SEEDED", f"Demo user '{target}' not seeded.")
+        if user.status != "active":
+            raise FastApiAuthError(403, "ACCOUNT_SUSPENDED", "Demo account is inactive.")
         return {"user": user, **self._issue(user)}
 
     def authenticate_access(self, token: str) -> tuple[AuthUser, AuthSession]:

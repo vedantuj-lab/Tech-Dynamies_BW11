@@ -1,15 +1,12 @@
 from __future__ import annotations
 
-from fastapi import Depends, Header, HTTPException
+from fastapi import Depends, Header, HTTPException, FastAPI
 from pydantic import BaseModel, EmailStr, Field
 
 from app.auth_service import AuthUser, FastApiAuthError, auth_manager
 from app.rbac import AbacContext, evaluate_abac
 from app.schemas import BehavioralObservationInput, DataRequestEvaluationInput, OrganizationCreate
 from app.services.ml_service import detect_behavioral_anomalies
-
-app = FastAPI_app = None
-from fastapi import FastAPI
 
 app = FastAPI(
     title="NIYAMSETU – SITE TRUST API",
@@ -36,6 +33,10 @@ class RegisterInput(BaseModel):
 class LoginInput(BaseModel):
     email: EmailStr
     password: str
+
+
+class DemoLoginInput(BaseModel):
+    persona: str
 
 
 class RefreshInput(BaseModel):
@@ -85,6 +86,15 @@ def register(payload: RegisterInput) -> dict:
 def login(payload: LoginInput) -> dict:
     try:
         res = auth_manager.login(payload.email, payload.password)
+        return {"user_id": res["user"].id, "role": res["user"].role, "access_token": res["access_token"], "refresh_token": res["refresh_token"]}
+    except FastApiAuthError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
+
+
+@app.post("/api/auth/demo-login")
+def demo_login(payload: DemoLoginInput) -> dict:
+    try:
+        res = auth_manager.login_demo_persona(payload.persona)
         return {"user_id": res["user"].id, "role": res["user"].role, "access_token": res["access_token"], "refresh_token": res["refresh_token"]}
     except FastApiAuthError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc

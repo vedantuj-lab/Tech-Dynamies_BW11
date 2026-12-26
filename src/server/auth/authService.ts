@@ -531,6 +531,45 @@ export class AuthService {
     return { user: toSafeUser(user), ...tokens };
   }
 
+  loginWithDemoPersona(persona: 'platform_admin' | 'organization_manager' | 'training_provider' | 'worker'): {
+    user: SafeUserView;
+    accessToken: string;
+    refreshToken: string;
+    accessExpiresAt: string;
+    refreshExpiresAt: string;
+    session: SessionRecord;
+  } {
+    const PERSONA_MAP: Record<string, string> = {
+      platform_admin: 'admin@niyamsetu.gov.in',
+      organization_manager: 'contractor@bharatbuild.in',
+      training_provider: 'provider@ncsa.edu.in',
+      worker: 'worker@niyamsetu.in',
+    };
+
+    const targetEmail = PERSONA_MAP[persona];
+    if (!targetEmail) {
+      throw new AuthError(400, 'INVALID_DEMO_PERSONA', `Unknown demo persona identifier '${persona}'.`);
+    }
+
+    const emailNorm = targetEmail.trim().toLowerCase();
+    const userId = this.usersByEmail.get(emailNorm);
+    const user = userId ? this.users.get(userId) : undefined;
+
+    if (!user) {
+      throw new AuthError(500, 'DEMO_USER_NOT_SEEDED', `Pre-seeded demo user '${targetEmail}' was not found in user store.`);
+    }
+
+    if (user.status !== 'active') {
+      throw new AuthError(403, 'ACCOUNT_SUSPENDED', `Demo user account status '${user.status}' cannot sign in.`);
+    }
+
+    user.lastLoginAt = new Date().toISOString();
+    user.updatedAt = user.lastLoginAt;
+
+    const tokens = this.issueSessionTokens(user);
+    return { user: toSafeUser(user), ...tokens };
+  }
+
   loginWithFirebaseIdentity(params: {
     uid: string;
     email: string;
