@@ -1,0 +1,6 @@
+{
+  "name": "NIYAMSETU – SITE TRUST",
+  "description": "Privacy-preserving workforce credential exchange and DPDP data governance platform for India's construction and infrastructure industry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

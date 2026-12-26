@@ -1,0 +1,212 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Authenticated platform user profile with verified identity binding and role reference.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["platform_super_admin", "infrastructure_owner", "principal_contractor_admin", "subcontractor_admin", "training_provider", "credential_verifier", "project_manager", "security_officer", "privacy_officer", "auditor", "worker"] },
+        "orgId": { "type": "string", "maxLength": 128 },
+        "workerId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "enum": ["active", "suspended", "pending"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "Organization": {
+      "title": "Organization",
+      "description": "Registered construction, infrastructure, contractor, or training organization.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "category": { "type": "string", "enum": ["infrastructure_owner", "principal_contractor", "subcontractor", "training_provider", "workforce_agency"] },
+        "gstinOrCin": { "type": "string", "maxLength": 32 },
+        "trustStatus": { "type": "string", "enum": ["pending_verification", "verified", "suspended", "revoked"] },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "state": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orgId", "name", "category", "trustStatus", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "OrganizationMember": {
+      "title": "Organization Member",
+      "description": "Membership binding a user UID to an organization and role.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["infrastructure_owner", "principal_contractor_admin", "subcontractor_admin", "training_provider", "credential_verifier", "project_manager", "security_officer", "privacy_officer", "auditor", "worker"] },
+        "status": { "type": "string", "enum": ["active", "revoked"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "orgId", "role", "status", "createdAt", "updatedAt"]
+    },
+    "Project": {
+      "title": "Infrastructure Project",
+      "description": "Project boundary for project-specific worker authorization and tenant scoping.",
+      "type": "object",
+      "properties": {
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "location": { "type": "string", "maxLength": 120 },
+        "ownerOrgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["active", "completed", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["projectId", "name", "ownerOrgId", "ownerUid", "status", "createdAt", "updatedAt"]
+    },
+    "WorkerIdentity": {
+      "title": "Worker Digital Identity",
+      "description": "Pseudonymous workforce identity record (no direct PII stored at top level).",
+      "type": "object",
+      "properties": {
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pairwiseDid": { "type": "string", "maxLength": 200 },
+        "primaryTrade": { "type": "string", "maxLength": 100 },
+        "identityStatus": { "type": "string", "enum": ["active", "restricted", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workerId", "ownerUid", "pairwiseDid", "identityStatus", "createdAt", "updatedAt"]
+    },
+    "WorkerPrivatePii": {
+      "title": "Worker Private PII",
+      "description": "Strict owner-isolated personal details separated from public/verifier records.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legalName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "maskedGovIdLast4": { "type": "string", "maxLength": 12 },
+        "emergencyContactMasked": { "type": "string", "maxLength": 64 },
+        "preferredLanguage": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "legalName", "createdAt", "updatedAt"]
+    },
+    "CredentialRecord": {
+      "title": "Verifiable Credential Record",
+      "description": "W3C Verifiable Credential metadata, issuer attestation, and Bitstring status index.",
+      "type": "object",
+      "properties": {
+        "credentialId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "issuerOrgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["active", "suspended", "revoked", "expired", "replaced"] },
+        "statusListIndex": { "type": "number" },
+        "payloadHash": { "type": "string", "maxLength": 128 },
+        "expirationDate": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["credentialId", "workerId", "ownerUid", "issuerOrgId", "category", "status", "payloadHash", "createdAt", "updatedAt"]
+    },
+    "DataRequest": {
+      "title": "Purpose-Bound Data Request",
+      "description": "Cross-organization data access request evaluated by the policy gateway.",
+      "type": "object",
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterOrgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requesterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workerOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "purpose": { "type": "string", "maxLength": 240 },
+        "lawfulBasis": { "type": "string", "enum": ["consent", "legal_obligation", "employment_safety_statutory"] },
+        "decision": { "type": "string", "enum": ["APPROVED", "DENIED", "HUMAN_REVIEW", "INCOMPLETE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["requestId", "requesterOrgId", "requesterUid", "workerOwnerUid", "projectId", "purpose", "lawfulBasis", "decision", "createdAt", "updatedAt"]
+    },
+    "GrievanceTicket": {
+      "title": "Worker Grievance & Correction Request",
+      "description": "Worker-initiated correction, credential dispute, or DPDP grievance record.",
+      "type": "object",
+      "properties": {
+        "grievanceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "workerOwnerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["correction_request", "credential_dispute", "unauthorized_access_grievance", "erasure_request"] },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["submitted", "human_review", "resolved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["grievanceId", "workerOwnerUid", "orgId", "type", "summary", "status", "createdAt", "updatedAt"]
+    },
+    "EvidenceEvent": {
+      "title": "Cryptographic Evidence Record",
+      "description": "Append-only SHA-256 hash-chained governance event record.",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventType": { "type": "string", "maxLength": 80 },
+        "recordHash": { "type": "string", "maxLength": 128 },
+        "prevHash": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["eventId", "actorUid", "orgId", "eventType", "recordHash", "prevHash", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user profiles with strict role protection."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Platform Super Admin registry."
+    },
+    "/organizations/{orgId}": {
+      "schema": { "$ref": "#/entities/Organization" },
+      "description": "Registered construction and training organizations."
+    },
+    "/organizations/{orgId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/OrganizationMember" },
+      "description": "Organization membership subcollection (Master Gate)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Infrastructure project boundaries."
+    },
+    "/workers/{workerId}": {
+      "schema": { "$ref": "#/entities/WorkerIdentity" },
+      "description": "Pseudonymous worker digital identities."
+    },
+    "/workers/{workerId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/WorkerPrivatePii" },
+      "description": "Owner-only isolated worker PII."
+    },
+    "/credentials/{credentialId}": {
+      "schema": { "$ref": "#/entities/CredentialRecord" },
+      "description": "Verifiable credential registry records."
+    },
+    "/dataRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/DataRequest" },
+      "description": "Purpose-bound data exchange gateway logs."
+    },
+    "/grievances/{grievanceId}": {
+      "schema": { "$ref": "#/entities/GrievanceTicket" },
+      "description": "Worker correction requests and disputes."
+    },
+    "/evidenceRecords/{eventId}": {
+      "schema": { "$ref": "#/entities/EvidenceEvent" },
+      "description": "Append-only cryptographic evidence records."
+    }
+  }
+}

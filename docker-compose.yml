@@ -1,0 +1,55 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: niyamsetu-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: niyamsetu_db
+      POSTGRES_USER: niyamsetu_user
+      POSTGRES_PASSWORD: niyamsetu_secure_password_2026
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U niyamsetu_user -d niyamsetu_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  fastapi-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: niyamsetu-fastapi-backend
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://niyamsetu_user:niyamsetu_secure_password_2026@postgres:5432/niyamsetu_db
+      JWT_SECRET: niyamsetu_production_jwt_secret_key_2026_secure
+      HMAC_SECRET: niyamsetu_production_hmac_secret_key_2026_secure
+      PII_AES_KEY_BASE64: a3ZzZXF1cmVrZXlmb3JwaWlhZXMyNTZnY21lbmNyeXB0aW9uMjAyNg==
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  express-monolith:
+    build:
+      context: .
+      dockerfile: Dockerfile.node
+    container_name: niyamsetu-express-monolith
+    restart: always
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      EVIDENCE_VAULT_HMAC_SECRET: niyamsetu_vault_hmac_secret_key_2026_secure
+    ports:
+      - "3000:3000"
+    depends_on:
+      - fastapi-backend
+
+volumes:
+  postgres_data:

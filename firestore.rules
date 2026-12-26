@@ -1,0 +1,460 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Healthcheck doc for client startup testConnection()
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'vedantuj@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOrgMember(orgId) {
+      return isVerifiedUser() &&
+        isValidId(orgId) &&
+        exists(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.status == 'active';
+    }
+
+    function isOrgAdmin(orgId) {
+      return isOrgMember(orgId) &&
+        get(/databases/$(database)/documents/organizations/$(orgId)/members/$(request.auth.uid)).data.role in [
+          'infrastructure_owner',
+          'principal_contractor_admin',
+          'subcontractor_admin',
+          'training_provider'
+        ];
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'orgId', 'workerId', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+        data.role in [
+          'platform_super_admin', 'infrastructure_owner', 'principal_contractor_admin',
+          'subcontractor_admin', 'training_provider', 'credential_verifier',
+          'project_manager', 'security_officer', 'privacy_officer', 'auditor', 'worker'
+        ] &&
+        (!('orgId' in data) || (data.orgId is string && data.orgId.size() <= 128)) &&
+        (!('workerId' in data) || (data.workerId is string && data.workerId.size() <= 128)) &&
+        data.status in ['active', 'suspended', 'pending'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrganization(data) {
+      return data.keys().hasAll(['orgId', 'name', 'category', 'trustStatus', 'ownerUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['orgId', 'name', 'category', 'gstinOrCin', 'trustStatus', 'ownerUid', 'state', 'createdAt', 'updatedAt']) &&
+        isValidId(data.orgId) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+        data.category in ['infrastructure_owner', 'principal_contractor', 'subcontractor', 'training_provider', 'workforce_agency'] &&
+        (!('gstinOrCin' in data) || (data.gstinOrCin is string && data.gstinOrCin.size() <= 32)) &&
+        data.trustStatus in ['pending_verification', 'verified', 'suspended', 'revoked'] &&
+        isValidId(data.ownerUid) &&
+        (!('state' in data) || (data.state is string && data.state.size() <= 80)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidOrgMember(data) {
+      return data.keys().hasAll(['uid', 'orgId', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'orgId', 'role', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        isValidId(data.orgId) &&
+        data.role in [
+          'infrastructure_owner', 'principal_contractor_admin', 'subcontractor_admin',
+          'training_provider', 'credential_verifier', 'project_manager',
+          'security_officer', 'privacy_officer', 'auditor', 'worker'
+        ] &&
+        data.status in ['active', 'revoked'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['projectId', 'name', 'ownerOrgId', 'ownerUid', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['projectId', 'name', 'location', 'ownerOrgId', 'ownerUid', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.projectId) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 160 &&
+        (!('location' in data) || (data.location is string && data.location.size() <= 120)) &&
+        isValidId(data.ownerOrgId) &&
+        isValidId(data.ownerUid) &&
+        data.status in ['active', 'completed', 'archived'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorker(data) {
+      return data.keys().hasAll(['workerId', 'ownerUid', 'pairwiseDid', 'identityStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['workerId', 'ownerUid', 'pairwiseDid', 'primaryTrade', 'identityStatus', 'createdAt', 'updatedAt']) &&
+        isValidId(data.workerId) &&
+        isValidId(data.ownerUid) &&
+        data.pairwiseDid is string && data.pairwiseDid.size() >= 8 && data.pairwiseDid.size() <= 200 &&
+        (!('primaryTrade' in data) || (data.primaryTrade is string && data.primaryTrade.size() <= 100)) &&
+        data.identityStatus in ['active', 'restricted', 'suspended'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkerPii(data) {
+      return data.keys().hasAll(['ownerUid', 'legalName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'legalName', 'maskedGovIdLast4', 'emergencyContactMasked', 'preferredLanguage', 'createdAt', 'updatedAt']) &&
+        isValidId(data.ownerUid) &&
+        data.legalName is string && data.legalName.size() >= 2 && data.legalName.size() <= 120 &&
+        (!('maskedGovIdLast4' in data) || (data.maskedGovIdLast4 is string && data.maskedGovIdLast4.size() <= 12)) &&
+        (!('emergencyContactMasked' in data) || (data.emergencyContactMasked is string && data.emergencyContactMasked.size() <= 64)) &&
+        (!('preferredLanguage' in data) || (data.preferredLanguage is string && data.preferredLanguage.size() <= 32)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCredential(data) {
+      return data.keys().hasAll(['credentialId', 'workerId', 'ownerUid', 'issuerOrgId', 'category', 'status', 'payloadHash', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['credentialId', 'workerId', 'ownerUid', 'issuerOrgId', 'category', 'status', 'statusListIndex', 'payloadHash', 'expirationDate', 'createdAt', 'updatedAt']) &&
+        isValidId(data.credentialId) &&
+        isValidId(data.workerId) &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.issuerOrgId) &&
+        data.category is string && data.category.size() >= 2 && data.category.size() <= 80 &&
+        data.status in ['active', 'suspended', 'revoked', 'expired', 'replaced'] &&
+        (!('statusListIndex' in data) || data.statusListIndex is number) &&
+        data.payloadHash is string && data.payloadHash.size() >= 16 && data.payloadHash.size() <= 128 &&
+        (!('expirationDate' in data) || (data.expirationDate is string && data.expirationDate.size() <= 64)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDataRequest(data) {
+      return data.keys().hasAll(['requestId', 'requesterOrgId', 'requesterUid', 'workerOwnerUid', 'projectId', 'purpose', 'lawfulBasis', 'decision', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['requestId', 'requesterOrgId', 'requesterUid', 'workerOwnerUid', 'projectId', 'purpose', 'lawfulBasis', 'decision', 'createdAt', 'updatedAt']) &&
+        isValidId(data.requestId) &&
+        isValidId(data.requesterOrgId) &&
+        isValidId(data.requesterUid) &&
+        isValidId(data.workerOwnerUid) &&
+        isValidId(data.projectId) &&
+        data.purpose is string && data.purpose.size() >= 4 && data.purpose.size() <= 240 &&
+        data.lawfulBasis in ['consent', 'legal_obligation', 'employment_safety_statutory'] &&
+        data.decision in ['APPROVED', 'DENIED', 'HUMAN_REVIEW', 'INCOMPLETE'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGrievance(data) {
+      return data.keys().hasAll(['grievanceId', 'workerOwnerUid', 'orgId', 'type', 'summary', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['grievanceId', 'workerOwnerUid', 'orgId', 'type', 'summary', 'status', 'createdAt', 'updatedAt']) &&
+        isValidId(data.grievanceId) &&
+        isValidId(data.workerOwnerUid) &&
+        isValidId(data.orgId) &&
+        data.type in ['correction_request', 'credential_dispute', 'unauthorized_access_grievance', 'erasure_request'] &&
+        data.summary is string && data.summary.size() >= 5 && data.summary.size() <= 600 &&
+        data.status in ['submitted', 'human_review', 'resolved', 'rejected'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidEvidenceEvent(data) {
+      return data.keys().hasAll(['eventId', 'actorUid', 'orgId', 'eventType', 'recordHash', 'prevHash', 'createdAt']) &&
+        data.keys().hasOnly(['eventId', 'actorUid', 'orgId', 'eventType', 'recordHash', 'prevHash', 'createdAt']) &&
+        isValidId(data.eventId) &&
+        isValidId(data.actorUid) &&
+        isValidId(data.orgId) &&
+        data.eventType is string && data.eventType.size() >= 2 && data.eventType.size() <= 80 &&
+        data.recordHash is string && data.recordHash.size() >= 16 && data.recordHash.size() <= 128 &&
+        data.prevHash is string && data.prevHash.size() >= 4 && data.prevHash.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedUser() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.uid == request.auth.uid);
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == request.auth.uid &&
+        request.auth.uid == userId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (incoming().role == 'worker' || isAdmin());
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            request.auth.uid == userId &&
+            incoming().role == existing().role &&
+            incoming().status == existing().status &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /organizations/{orgId} {
+      allow get: if isValidId(orgId) && isVerifiedUser() && (existing().ownerUid == request.auth.uid || isOrgMember(orgId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(orgId) &&
+        isVerifiedUser() &&
+        isValidOrganization(incoming()) &&
+        incoming().orgId == orgId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().trustStatus == 'pending_verification' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(orgId) &&
+        isVerifiedUser() &&
+        isValidOrganization(incoming()) &&
+        incoming().orgId == existing().orgId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerUid == request.auth.uid &&
+            incoming().trustStatus == existing().trustStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'state', 'gstinOrCin', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+
+      match /members/{memberUid} {
+        allow get: if isValidId(orgId) && isValidId(memberUid) && isVerifiedUser() && (request.auth.uid == memberUid || isOrgAdmin(orgId) || isAdmin());
+        allow list: if isAdmin() || (isVerifiedUser() && (resource.data.uid == request.auth.uid || isOrgAdmin(orgId)));
+        allow create: if isValidId(orgId) &&
+          isValidId(memberUid) &&
+          isVerifiedUser() &&
+          isValidOrgMember(incoming()) &&
+          incoming().orgId == orgId &&
+          incoming().uid == memberUid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/organizations/$(orgId)) &&
+          (isAdmin() || get(/databases/$(database)/documents/organizations/$(orgId)).data.ownerUid == request.auth.uid || isOrgAdmin(orgId));
+        allow update: if isValidId(orgId) &&
+          isValidId(memberUid) &&
+          isVerifiedUser() &&
+          isValidOrgMember(incoming()) &&
+          incoming().orgId == existing().orgId &&
+          incoming().uid == existing().uid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (isAdmin() || isOrgAdmin(orgId)) &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && isVerifiedUser() && (existing().ownerUid == request.auth.uid || isOrgMember(existing().ownerOrgId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(projectId) &&
+        isVerifiedUser() &&
+        isValidProject(incoming()) &&
+        incoming().projectId == projectId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/organizations/$(incoming().ownerOrgId)) &&
+        (isAdmin() || isOrgAdmin(incoming().ownerOrgId));
+      allow update: if isValidId(projectId) &&
+        isVerifiedUser() &&
+        isValidProject(incoming()) &&
+        incoming().projectId == existing().projectId &&
+        incoming().ownerOrgId == existing().ownerOrgId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || existing().ownerUid == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'location', 'status', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /workers/{workerId} {
+      allow get: if isValidId(workerId) && isVerifiedUser() && (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(workerId) &&
+        isVerifiedUser() &&
+        isValidWorker(incoming()) &&
+        incoming().workerId == workerId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(workerId) &&
+        isVerifiedUser() &&
+        isValidWorker(incoming()) &&
+        incoming().workerId == existing().workerId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() || (
+            existing().ownerUid == request.auth.uid &&
+            incoming().identityStatus == existing().identityStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['primaryTrade', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+
+      match /private/{docId} {
+        allow get: if isValidId(workerId) && isValidId(docId) && isVerifiedUser() && (existing().ownerUid == request.auth.uid || isAdmin());
+        allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+        allow create: if isValidId(workerId) &&
+          isValidId(docId) &&
+          isVerifiedUser() &&
+          isValidWorkerPii(incoming()) &&
+          incoming().ownerUid == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/workers/$(workerId)) &&
+          get(/databases/$(database)/documents/workers/$(workerId)).data.ownerUid == request.auth.uid;
+        allow update: if isValidId(workerId) &&
+          isValidId(docId) &&
+          isVerifiedUser() &&
+          isValidWorkerPii(incoming()) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          existing().ownerUid == request.auth.uid &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['legalName', 'maskedGovIdLast4', 'emergencyContactMasked', 'preferredLanguage', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    match /credentials/{credentialId} {
+      allow get: if isValidId(credentialId) && isVerifiedUser() && (existing().ownerUid == request.auth.uid || isOrgMember(existing().issuerOrgId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(credentialId) &&
+        isVerifiedUser() &&
+        isValidCredential(incoming()) &&
+        incoming().credentialId == credentialId &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/organizations/$(incoming().issuerOrgId)) &&
+        (isAdmin() || isOrgAdmin(incoming().issuerOrgId));
+      allow update: if isValidId(credentialId) &&
+        isVerifiedUser() &&
+        isValidCredential(incoming()) &&
+        incoming().credentialId == existing().credentialId &&
+        incoming().workerId == existing().workerId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().issuerOrgId == existing().issuerOrgId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        existing().status != 'revoked' && (
+          isAdmin() || (
+            isOrgAdmin(existing().issuerOrgId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /dataRequests/{requestId} {
+      allow get: if isValidId(requestId) && isVerifiedUser() && (existing().requesterUid == request.auth.uid || existing().workerOwnerUid == request.auth.uid || isOrgMember(existing().requesterOrgId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && (resource.data.workerOwnerUid == request.auth.uid || resource.data.requesterUid == request.auth.uid));
+      allow create: if isValidId(requestId) &&
+        isVerifiedUser() &&
+        isValidDataRequest(incoming()) &&
+        incoming().requestId == requestId &&
+        incoming().requesterUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/projects/$(incoming().projectId)) &&
+        (isAdmin() || isOrgMember(incoming().requesterOrgId));
+      allow update: if isValidId(requestId) &&
+        isVerifiedUser() &&
+        isValidDataRequest(incoming()) &&
+        incoming().requestId == existing().requestId &&
+        incoming().requesterUid == existing().requesterUid &&
+        incoming().requesterOrgId == existing().requesterOrgId &&
+        incoming().workerOwnerUid == existing().workerOwnerUid &&
+        incoming().projectId == existing().projectId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || existing().workerOwnerUid == request.auth.uid) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['decision', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /grievances/{grievanceId} {
+      allow get: if isValidId(grievanceId) && isVerifiedUser() && (existing().workerOwnerUid == request.auth.uid || isOrgAdmin(existing().orgId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.workerOwnerUid == request.auth.uid);
+      allow create: if isValidId(grievanceId) &&
+        isVerifiedUser() &&
+        isValidGrievance(incoming()) &&
+        incoming().grievanceId == grievanceId &&
+        incoming().workerOwnerUid == request.auth.uid &&
+        incoming().status == 'submitted' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(grievanceId) &&
+        isVerifiedUser() &&
+        isValidGrievance(incoming()) &&
+        incoming().grievanceId == existing().grievanceId &&
+        incoming().workerOwnerUid == existing().workerOwnerUid &&
+        incoming().orgId == existing().orgId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        existing().status != 'resolved' && (
+          isAdmin() || (
+            isOrgAdmin(existing().orgId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if false;
+    }
+
+    match /evidenceRecords/{eventId} {
+      allow get: if isValidId(eventId) && isVerifiedUser() && (existing().actorUid == request.auth.uid || isOrgMember(existing().orgId) || isAdmin());
+      allow list: if isAdmin() || (isVerifiedUser() && resource.data.actorUid == request.auth.uid);
+      allow create: if isValidId(eventId) &&
+        isVerifiedUser() &&
+        isValidEvidenceEvent(incoming()) &&
+        incoming().eventId == eventId &&
+        incoming().actorUid == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+  }
+}
