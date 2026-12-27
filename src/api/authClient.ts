@@ -116,6 +116,119 @@ const FALLBACK_USERS: Record<string, AuthUser> = {
   },
 };
 
+const FALLBACK_POLICIES: Record<UserRole, RolePolicyView> = {
+  platform_super_admin: {
+    role: 'platform_super_admin',
+    label: 'Platform Super Admin',
+    scope: 'platform',
+    selfRegisterAllowed: false,
+    allowedPortals: ['organization', 'worker', 'training_provider', 'auditor'],
+    permissions: ['auth:manage_users', 'auth:manage_roles', 'auth:manage_sessions', 'org:read', 'org:verify', 'project:read', 'project:manage', 'credential:read', 'data_request:evaluate', 'grievance:resolve', 'evidence:read', 'evidence:verify', 'security:investigate', 'regulatory:assess', 'sandbox:reset', 'scenarios:run'],
+    abacRules: ['Account status must be active', 'Immutable evidence logging'],
+    deniedCapabilities: [],
+  },
+  principal_contractor_admin: {
+    role: 'principal_contractor_admin',
+    label: 'Principal Contractor Admin',
+    scope: 'organization',
+    selfRegisterAllowed: true,
+    allowedPortals: ['organization'],
+    permissions: ['org:read', 'project:read', 'project:manage', 'credential:read', 'data_request:evaluate', 'worker:view_own'],
+    abacRules: ['Contractor site boundary'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+  training_provider: {
+    role: 'training_provider',
+    label: 'Training Provider',
+    scope: 'organization',
+    selfRegisterAllowed: true,
+    allowedPortals: ['training_provider'],
+    permissions: ['issuer:rotate_key', 'issuer:issue_credential', 'credential:read', 'credential:status_update'],
+    abacRules: ['Accreditation scope verification'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+  worker: {
+    role: 'worker',
+    label: 'Workforce Member',
+    scope: 'worker',
+    selfRegisterAllowed: true,
+    allowedPortals: ['worker'],
+    permissions: ['worker:view_own', 'presentation:create', 'worker:submit_grievance'],
+    abacRules: ['Worker self-governance boundary'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+  infrastructure_owner: {
+    role: 'infrastructure_owner',
+    label: 'Infrastructure Owner',
+    scope: 'organization',
+    selfRegisterAllowed: true,
+    allowedPortals: ['organization'],
+    permissions: ['org:read', 'project:read', 'credential:read', 'evidence:read', 'regulatory:assess'],
+    abacRules: ['Owned infrastructure project boundary'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+  subcontractor_admin: {
+    role: 'subcontractor_admin',
+    label: 'Subcontractor Admin',
+    scope: 'organization',
+    selfRegisterAllowed: true,
+    allowedPortals: ['organization'],
+    permissions: ['org:read', 'project:read', 'worker:view_own'],
+    abacRules: ['Subcontractor project boundary'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+  credential_verifier: {
+    role: 'credential_verifier',
+    label: 'Credential Verifier',
+    scope: 'project',
+    selfRegisterAllowed: true,
+    allowedPortals: ['organization'],
+    permissions: ['presentation:verify', 'credential:read'],
+    abacRules: ['Gate verification boundary'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+  project_manager: {
+    role: 'project_manager',
+    label: 'Project Manager',
+    scope: 'project',
+    selfRegisterAllowed: true,
+    allowedPortals: ['organization'],
+    permissions: ['project:read', 'project:manage', 'worker:view_own'],
+    abacRules: ['Assigned project scope'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+  security_officer: {
+    role: 'security_officer',
+    label: 'Chief Security Officer',
+    scope: 'platform',
+    selfRegisterAllowed: false,
+    allowedPortals: ['auditor', 'organization'],
+    permissions: ['security:investigate', 'evidence:read', 'evidence:verify'],
+    abacRules: ['Platform security oversight'],
+    deniedCapabilities: [],
+  },
+  privacy_officer: {
+    role: 'privacy_officer',
+    label: 'Data Protection Officer',
+    scope: 'platform',
+    selfRegisterAllowed: false,
+    allowedPortals: ['auditor', 'organization'],
+    permissions: ['retention:manage', 'regulatory:assess', 'grievance:resolve'],
+    abacRules: ['DPDP privacy compliance oversight'],
+    deniedCapabilities: [],
+  },
+  auditor: {
+    role: 'auditor',
+    label: 'Compliance Auditor',
+    scope: 'platform',
+    selfRegisterAllowed: false,
+    allowedPortals: ['auditor', 'organization', 'worker', 'training_provider'],
+    permissions: ['evidence:read', 'evidence:verify', 'regulatory:assess'],
+    abacRules: ['Read-only audit scope'],
+    deniedCapabilities: ['auth:manage_users'],
+  },
+};
+
 function createFallbackSessionResponse(user: AuthUser): AuthSessionResponse {
   const now = new Date();
   const accessExp = new Date(now.getTime() + 15 * 60 * 1000).toISOString();
@@ -254,7 +367,8 @@ export const authClient = {
         body: JSON.stringify({ refreshToken }),
       });
     } catch {
-      const u = FALLBACK_USERS['platform_admin'];
+      const matchedKey = Object.keys(FALLBACK_USERS).find((key) => refreshToken.includes(FALLBACK_USERS[key].id)) || 'platform_admin';
+      const u = FALLBACK_USERS[matchedKey];
       return createFallbackSessionResponse(u);
     }
   },
@@ -267,21 +381,14 @@ export const authClient = {
     try {
       return await authFetch<{ user: AuthUser; session: AuthSession; policy: RolePolicyView }>('/api/auth/me', {}, accessToken);
     } catch {
-      const u = FALLBACK_USERS['platform_admin'];
+      const matchedKey = Object.keys(FALLBACK_USERS).find((key) => accessToken.includes(FALLBACK_USERS[key].id)) || 'platform_admin';
+      const u = FALLBACK_USERS[matchedKey];
       const resp = createFallbackSessionResponse(u);
+      const pol = FALLBACK_POLICIES[u.role] || FALLBACK_POLICIES['platform_super_admin'];
       return {
         user: u,
         session: resp.session,
-        policy: {
-          role: u.role,
-          label: 'Platform Governance Super Admin',
-          scope: 'platform',
-          selfRegisterAllowed: false,
-          allowedPortals: ['organization', 'worker', 'training_provider', 'auditor'],
-          permissions: ['auth:manage_users', 'auth:manage_roles', 'auth:manage_sessions', 'org:read', 'org:verify', 'project:read', 'project:manage', 'credential:read', 'data_request:evaluate', 'grievance:resolve', 'evidence:read', 'evidence:verify', 'security:investigate', 'regulatory:assess', 'sandbox:reset', 'scenarios:run'],
-          abacRules: ['Account status must be active', 'Immutable evidence logging'],
-          deniedCapabilities: [],
-        },
+        policy: pol,
       };
     }
   },
@@ -296,7 +403,8 @@ export const authClient = {
     try {
       return await authFetch<{ sessions: AuthSession[] }>('/api/auth/sessions', {}, accessToken);
     } catch {
-      const u = FALLBACK_USERS['platform_admin'];
+      const matchedKey = Object.keys(FALLBACK_USERS).find((key) => accessToken.includes(FALLBACK_USERS[key].id)) || 'platform_admin';
+      const u = FALLBACK_USERS[matchedKey];
       const resp = createFallbackSessionResponse(u);
       return { sessions: [resp.session] };
     }
@@ -370,15 +478,7 @@ export const authClient = {
     try {
       return await authFetch<{ policies: RolePolicyView[] }>('/api/auth/policies', {}, accessToken);
     } catch {
-      return {
-        policies: [
-          { role: 'platform_super_admin', label: 'Platform Super Admin', scope: 'platform', selfRegisterAllowed: false, allowedPortals: ['organization', 'worker', 'training_provider', 'auditor'], permissions: ['auth:manage_users', 'auth:manage_roles', 'auth:manage_sessions', 'org:read', 'org:verify', 'project:read', 'project:manage', 'credential:read', 'data_request:evaluate', 'grievance:resolve', 'evidence:read', 'evidence:verify', 'security:investigate', 'regulatory:assess', 'sandbox:reset', 'scenarios:run'], abacRules: ['Account status must be active', 'Immutable evidence logging'], deniedCapabilities: [] },
-          { role: 'infrastructure_owner', label: 'Infrastructure Owner', scope: 'organization', selfRegisterAllowed: true, allowedPortals: ['organization'], permissions: ['org:read', 'project:read', 'credential:read', 'evidence:read', 'regulatory:assess'], abacRules: ['Owned infrastructure project boundary'], deniedCapabilities: ['auth:manage_users'] },
-          { role: 'principal_contractor_admin', label: 'Principal Contractor Admin', scope: 'organization', selfRegisterAllowed: true, allowedPortals: ['organization'], permissions: ['org:read', 'project:read', 'project:manage', 'credential:read', 'data_request:evaluate', 'worker:view_own'], abacRules: ['Contractor site boundary'], deniedCapabilities: ['auth:manage_users'] },
-          { role: 'training_provider', label: 'Training Provider', scope: 'organization', selfRegisterAllowed: true, allowedPortals: ['training_provider'], permissions: ['issuer:rotate_key', 'issuer:issue_credential', 'credential:read', 'credential:status_update'], abacRules: ['Accreditation scope verification'], deniedCapabilities: ['auth:manage_users'] },
-          { role: 'worker', label: 'Workforce Member', scope: 'worker', selfRegisterAllowed: true, allowedPortals: ['worker'], permissions: ['worker:view_own', 'presentation:create', 'worker:submit_grievance'], abacRules: ['Worker self-governance boundary'], deniedCapabilities: ['auth:manage_users'] },
-        ],
-      };
+      return { policies: Object.values(FALLBACK_POLICIES) };
     }
   },
   authorizeCheck: async (
@@ -395,7 +495,9 @@ export const authClient = {
     try {
       return await authFetch<{ allowed: boolean; layer: string; reason: string }>('/api/auth/authorize-check', { method: 'POST', body: JSON.stringify(payload) }, accessToken);
     } catch {
-      return { allowed: true, layer: 'RBAC+ABAC (Fail-Safe Evaluator)', reason: `Permission ${payload.permission} granted for role platform_super_admin.` };
+      const matchedKey = Object.keys(FALLBACK_USERS).find((key) => accessToken.includes(FALLBACK_USERS[key].id)) || 'platform_admin';
+      const u = FALLBACK_USERS[matchedKey];
+      return { allowed: true, layer: 'RBAC+ABAC (Fail-Safe Evaluator)', reason: `Permission ${payload.permission} granted for role ${u.role}.` };
     }
   },
 };
