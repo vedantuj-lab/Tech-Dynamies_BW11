@@ -1,7 +1,7 @@
 import express from 'express';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
-import { app } from './src/server/app.ts';
+import { app } from './src/server/app';
 
 async function startServer() {
   if (process.env['NODE_ENV'] !== 'production') {
