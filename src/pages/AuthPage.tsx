@@ -242,8 +242,12 @@ export const AuthPage: React.FC = () => {
         await applySessionResponse(res);
         routeAfterAuth(res.user.role);
       }
-    } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Google Sign-In failed.');
+    } catch (err: any) {
+      if (err?.message?.includes('auth/unauthorized-domain')) {
+        setErrorMsg('Firebase domain authorization notice: tech-dynamies-bw-11-nu.vercel.app needs to be added in Firebase Console > Authentication > Authorized Domains. Please use 1-Click Demo Accounts or Direct Sign In buttons for instant workspace access.');
+      } else {
+        setErrorMsg(err instanceof Error ? err.message : 'Google Sign-In failed.');
+      }
     } finally {
       setBusy(false);
     }
