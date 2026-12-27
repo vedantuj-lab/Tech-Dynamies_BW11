@@ -14,10 +14,30 @@ import {
   type RbacPermission,
 } from '../auth/rbacPolicies.ts';
 
-const adminApp = getApps().length
-  ? getApp()
-  : initializeApp({ projectId: firebaseConfig.projectId });
-export const adminAuth = getAuth(adminApp);
+let lazyAdminAuth: any = null;
+function getAdminAuth() {
+  if (!lazyAdminAuth) {
+    try {
+      const adminApp = getApps().length
+        ? getApp()
+        : initializeApp({ projectId: firebaseConfig.projectId });
+      lazyAdminAuth = getAuth(adminApp);
+    } catch (err) {
+      console.warn('Firebase Admin optional initialization skipped:', err);
+    }
+  }
+  return lazyAdminAuth;
+}
+
+export const adminAuth = {
+  verifyIdToken: async (token: string) => {
+    const auth = getAdminAuth();
+    if (!auth) {
+      throw new Error('Firebase Admin SDK is not configured in this environment.');
+    }
+    return auth.verifyIdToken(token);
+  },
+};
 
 export interface AuthenticatedRequest extends express.Request {
   auth?: {
